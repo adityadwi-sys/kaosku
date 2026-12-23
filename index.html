@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>kaosku — Marketplace Kaos Minimalis</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --surface: #f5f5f5;
+            --text: #111111;
+            --muted: #666666;
+            --border: #e0e0e0;
+            --accent: #000000;
+            --accent-text: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            border-bottom: 1px solid var(--border);
+            background-color: var(--bg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            text-transform: lowercase;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text);
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: opacity 0.2s;
+        }
+
+        nav a:hover {
+            opacity: 0.6;
+        }
+
+        .cart-btn {
+            background-color: var(--accent);
+            color: var(--accent-text);
+            border: none;
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .cart-btn:hover {
+            opacity: 0.85;
+        }
+
+        /* Hero Section */
+        .hero {
+            background-color: var(--accent);
+            color: var(--accent-text);
+            padding: 4.5rem 1.5rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2.75rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.75rem;
+        }
+
+        .hero p {
+            color: #cccccc;
+            max-width: 540px;
+            margin: 0 auto 1.75rem;
+            font-size: 1.05rem;
+        }
+
+        .hero-cta {
+            display: inline-block;
+            background-color: var(--bg);
+            color: var(--accent);
+            padding: 0.75rem 1.75rem;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: transform 0.2s;
+        }
+
+        .hero-cta:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Main Catalog */
+        main {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.75rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .item-count {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            border: 1px solid var(--border);
+            background-color: var(--bg);
+            display: flex;
+            flex-direction: column;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+
+        .product-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+
+        .product-image {
+            background-color: var(--surface);
+            aspect-ratio: 4 / 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+        }
+
+        .product-tag {
+            position: absolute;
+            top: 0.75rem;
+            left: 0.75rem;
+            background-color: var(--accent);
+            color: var(--accent-text);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.25rem 0.5rem;
+        }
+
+        .product-info {
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            justify-content: space-between;
+        }
+
+        .product-name {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+        }
+
+        .product-price {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 1rem;
+        }
+
+        .buy-btn {
+            width: 100%;
+            background-color: var(--bg);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 0.65rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .buy-btn:hover {
+            background-color: var(--accent);
+            color: var(--accent-text);
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--accent);
+            color: var(--accent-text);
+            padding: 3rem 1.5rem 2rem;
+            margin-top: auto;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid #333333;
+        }
+
+        .footer-brand h3 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            text-transform: lowercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-brand p {
+            color: #aaaaaa;
+            font-size: 0.9rem;
+        }
+
+        .footer-links h4 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.4rem;
+        }
+
+        .footer-links a {
+            color: #aaaaaa;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: #ffffff;
+        }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 1.5rem auto 0;
+            text-align: center;
+            color: #888888;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 640px) {
+            nav ul {
+                display: none;
+            }
+            .hero h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo">kaosku</a>
+            <nav>
+                <ul>
+                    <li><a href="#katalog">Katalog</a></li>
+                    <li><a href="#tentang">Tentang</a></li>
+                    <li><a href="#kontak">Kontak</a></li>
+                </ul>
+            </nav>
+            <button class="cart-btn" id="cart-btn">Keranjang (0)</button>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>Minimalis. Monokrom. Nyaman.</h1>
+        <p>Koleksi kaos harian dengan bahan katun premium 24s, dirancang khusus untuk gaya hitam putih yang tak lekang oleh waktu.</p>
+        <a href="#katalog" class="hero-cta">Lihat Katalog</a>
+    </section>
+
+    <main id="katalog">
+        <div class="section-header">
+            <h2>Katalog Baju</h2>
+            <span class="item-count">6 Produk</span>
+        </div>
+
+        <div class="catalog-grid">
+            <!-- Produk 1 -->
+            <article class="product-card">
+                <div class="product-image">
+                    <span class="product-tag">Terlaris</span>
+                    <svg viewBox="0 0 200 220" width="160" height="176" aria-label="Kaos Polos Hitam">
+                        <path d="M55,30 L75,20 Q100,35 125,20 L145,30 L185,60 L165,90 L145,75 L145,200 L55,200 L55,75 L35,90 L15,60 Z" fill="#111111" stroke="#000000" stroke-width="3"/>
+                    </svg>
+                </div>
+                <div class="product-info">
+                    <div>
+                        <h3 class="product-name">Kaosku Basic Hitam</h3>
+                        <p class="product-price">Rp 99.000</p>
+                    </div>
+                    <button class="buy-btn" onclick="addToCart('Kaosku Basic Hitam')">Tambah ke Keranjang</button>
+                </div>
+            </article>
+
+            <!-- Produk 2 -->
+            <article class="product-card">
+                <div class="product-image">
+                    <span class="product-tag">Baru</span>
+                    <svg viewBox="0 0 200 220" width="160" height="176" aria-label="Kaos Polos Putih">
+                        <path d="M55,30 L75,20 Q100,35 125,20 L145,30 L185,60 L165,90 L145,75 L145,200 L55,200 L55,75 L35,90 L15,60 Z" fill="#ffffff" stroke="#111111" stroke-width="3"/>
+                    </svg>
+                </div>
+                <div class="product-info">
+                    <div>
+                        <h3 class="product-name">Kaosku Basic Putih</h3>
+                        <p class="product-price">Rp 99.000</p>
+                    </div>
+                    <button class="buy-btn" onclick="addToCart('Kaosku Basic Putih')">Tambah ke Keranjang</button>
+                </div>
+            </article>
+
+            <!-- Produk 3 -->
+            <article class="product-card">
+                <div class="product-image">
+                    <svg viewBox="0 0 200 220" width="160" height="176" aria-label="Kaos Oversize Monokrom">
+                        <path d="M50,30 L75,20 Q100,35 125,20 L150,30 L190,65 L168,98 L148,80 L148,205 L52,205 L52,80 L32,98 L10,65 Z" fill="#222222" stroke="#000000" stroke-width="3"/>
+                        <rect x="75" y="85" width="50" height="4" fill="#ffffff"/>
+                    </svg>
+                </div>
+                <div class="product-info">
+                    <div>
+                        <h3 class="product-name">Kaosku Oversize Line</h3>
+                        <p class="product-price">Rp 135.000</p>
+                    </div>
+                    <button class="buy-btn" onclick="addToCart('Kaosku Oversize Line')">Tambah ke Keranjang</button>
+                </div>
+            </article>
+
+            <!-- Produk 4 -->
+            <article class="product-card">
+                <div class="product-image">
+                    <svg viewBox="0 0 200 220" width="160" height="176" aria-label="Kaos Boxy Putih">
+                        <path d="M50,30 L75,20 Q100,35 125,20 L150,30 L190,65 L168,98 L148,80 L148,200 L52,200 L52,80 L32,98 L10,65 Z" fill="#ffffff" stroke="#111111" stroke-width="3"/>
+                        <circle cx="100" cy="95" r="14" fill="none" stroke="#111111" stroke-width="3"/>
+                    </svg>
+                </div>
+                <div class="product-info">
+                    <div>
+                        <h3 class="product-name">Kaosku Boxy Circle</h3>
+                        <p class="product-price">Rp 145.000</p>
+                    </div>
+                    <button class="buy-btn" onclick="addToCart('Kaosku Boxy Circle')">Tambah ke Keranjang</button>
+                </div>
+            </article>
+
+            <!-- Produk 5 -->
+            <article class="product-card">
+                <div class="product-image">
+                    <span class="product-tag">Terbatas</span>
+                    <svg viewBox="0 0 200 220" width="160" height="176" aria-label="Kaos Pocket Hitam">
+                        <path d="M55,30 L75,20 Q100,35 125,20 L145,30 L185,60 L165,90 L145,75 L145,200 L55,200 L55,75 L35,90 L15,60 Z" fill="#111111" stroke="#000000" stroke-width="3"/>
+                        <rect x="112" y="75" width="22" height="26" fill="#222222" stroke="#ffffff" stroke-width="2"/>
+                    </svg>
+                </div>
+                <div class="product-info">
+                    <div>
+                        <h3 class="product-name">Kaosku Pocket Hitam</h3>
+                        <p class="product-price">Rp 119.000</p>
+                    </div>
+                    <button class="buy-btn" onclick="addToCart('Kaosku Pocket Hitam')">Tambah ke Keranjang</button>
+                </div>
+            </article>
+
+            <!-- Produk 6 -->
+            <article class="product-card">
+                <div class="product-image">
+                    <svg viewBox="0 0 200 220" width="160" height="176" aria-label="Kaos Tipografi Putih">
+                        <path d="M55,30 L75,20 Q100,35 125,20 L145,30 L185,60 L165,90 L145,75 L145,200 L55,200 L55,75 L35,90 L15,60 Z" fill="#ffffff" stroke="#111111" stroke-width="3"/>
+                        <text x="100" y="95" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="800" fill="#111111">KAOSKU</text>
+                    </svg>
+                </div>
+                <div class="product-info">
+                    <div>
+                        <h3 class="product-name">Kaosku Signature Logo</h3>
+                        <p class="product-price">Rp 129.000</p>
+                    </div>
+                    <button class="buy-btn" onclick="addToCart('Kaosku Signature Logo')">Tambah ke Keranjang</button>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer id="kontak">
+        <div class="footer-container">
+            <div class="footer-brand" id="tentang">
+                <h3>kaosku</h3>
+                <p>Marketplace kaos lokal dengan fokus pada desain monokrom, kualitas bahan terbaik, dan kenyamanan maksimal.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Navigasi</h4>
+                <ul>
+                    <li><a href="#katalog">Katalog Baju</a></li>
+                    <li><a href="#tentang">Tentang Kami</a></li>
+                    <li><a href="#kontak">Hubungi Kami</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Kontak</h4>
+                <ul>
+                    <li><a href="mailto:halo@kaosku.id">halo@kaosku.id</a></li>
+                    <li><a href="#">Instagram: @kaosku.id</a></li>
+                    <li><a href="#">Jakarta, Indonesia</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2026 kaosku. Seluruh hak cipta dilindungi.
+        </div>
+    </footer>
+
+    <script>
+        let cartCount = 0;
+        const cartBtn = document.getElementById('cart-btn');
+
+        function addToCart(productName) {
+            cartCount++;
+            cartBtn.textContent = `Keranjang (${cartCount})`;
+            alert(`${productName} ditambahkan ke keranjang!`);
+        }
+    </script>
+</body>
+</html>
