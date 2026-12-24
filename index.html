@@ -93,10 +93,40 @@
 
         /* Hero Section */
         .hero {
+            position: relative;
             background-color: var(--accent);
             color: var(--accent-text);
-            padding: 4.5rem 1.5rem;
+            padding: 5.5rem 1.5rem;
             text-align: center;
+            overflow: hidden;
+        }
+
+        .hero-slider {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            width: 200%;
+            height: 100%;
+            animation: slideBg 24s linear infinite;
+            z-index: 0;
+        }
+
+        .hero-slider img {
+            width: 25%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(100%) contrast(1.1);
+            opacity: 0.35;
+        }
+
+        @keyframes slideBg {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
         }
 
         .hero h1 {
@@ -367,9 +397,21 @@
     </header>
 
     <section class="hero">
-        <h1>Minimalis. Monokrom. Nyaman.</h1>
-        <p>Koleksi kaos harian dengan bahan katun premium 24s, dirancang khusus untuk gaya hitam putih yang tak lekang oleh waktu.</p>
-        <a href="#katalog" class="hero-cta">Lihat Katalog</a>
+        <div class="hero-slider" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80" alt="">
+            <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80" alt="">
+            <img src="https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=800&q=80" alt="">
+            <img src="https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=800&q=80" alt="">
+            <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80" alt="">
+            <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80" alt="">
+            <img src="https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=800&q=80" alt="">
+            <img src="https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=800&q=80" alt="">
+        </div>
+        <div class="hero-content">
+            <h1>Minimalis. Monokrom. Nyaman.</h1>
+            <p>Koleksi kaos harian dengan bahan katun premium 24s, dirancang khusus untuk gaya hitam putih yang tak lekang oleh waktu.</p>
+            <a href="#katalog" class="hero-cta">Lihat Katalog</a>
+        </div>
     </section>
 
     <main id="katalog">
@@ -388,12 +430,10 @@
 
         <div class="catalog-grid">
             <!-- Produk 1 -->
-            <article class="product-card">
+            <article class="product-card" data-category="kaos">
                 <div class="product-image">
                     <span class="product-tag">Terlaris</span>
-                    <svg viewBox="0 0 200 220" width="160" height="176" aria-label="Kaos Polos Hitam">
-                        <path d="M55,30 L75,20 Q100,35 125,20 L145,30 L185,60 L165,90 L145,75 L145,200 L55,200 L55,75 L35,90 L15,60 Z" fill="#111111" stroke="#000000" stroke-width="3"/>
-                    </svg>
+                    <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80" alt="Kaosku Basic Hitam">
                 </div>
                 <div class="product-info">
                     <div>
@@ -405,12 +445,10 @@
             </article>
 
             <!-- Produk 2 -->
-            <article class="product-card">
+            <article class="product-card" data-category="kaos">
                 <div class="product-image">
                     <span class="product-tag">Baru</span>
-                    <svg viewBox="0 0 200 220" width="160" height="176" aria-label="Kaos Polos Putih">
-                        <path d="M55,30 L75,20 Q100,35 125,20 L145,30 L185,60 L165,90 L145,75 L145,200 L55,200 L55,75 L35,90 L15,60 Z" fill="#ffffff" stroke="#111111" stroke-width="3"/>
-                    </svg>
+                    <img src="https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=600&q=80" alt="Kaosku Basic Putih">
                 </div>
                 <div class="product-info">
                     <div>
@@ -422,12 +460,9 @@
             </article>
 
             <!-- Produk 3 -->
-            <article class="product-card">
+            <article class="product-card" data-category="kaos">
                 <div class="product-image">
-                    <svg viewBox="0 0 200 220" width="160" height="176" aria-label="Kaos Oversize Monokrom">
-                        <path d="M50,30 L75,20 Q100,35 125,20 L150,30 L190,65 L168,98 L148,80 L148,205 L52,205 L52,80 L32,98 L10,65 Z" fill="#222222" stroke="#000000" stroke-width="3"/>
-                        <rect x="75" y="85" width="50" height="4" fill="#ffffff"/>
-                    </svg>
+                    <img src="https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=600&q=80" alt="Kaosku Oversize Line">
                 </div>
                 <div class="product-info">
                     <div>
@@ -439,12 +474,9 @@
             </article>
 
             <!-- Produk 4 -->
-            <article class="product-card">
+            <article class="product-card" data-category="kaos">
                 <div class="product-image">
-                    <svg viewBox="0 0 200 220" width="160" height="176" aria-label="Kaos Boxy Putih">
-                        <path d="M50,30 L75,20 Q100,35 125,20 L150,30 L190,65 L168,98 L148,80 L148,200 L52,200 L52,80 L32,98 L10,65 Z" fill="#ffffff" stroke="#111111" stroke-width="3"/>
-                        <circle cx="100" cy="95" r="14" fill="none" stroke="#111111" stroke-width="3"/>
-                    </svg>
+                    <img src="https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=600&q=80" alt="Kaosku Boxy Circle">
                 </div>
                 <div class="product-info">
                     <div>
@@ -456,13 +488,10 @@
             </article>
 
             <!-- Produk 5 -->
-            <article class="product-card">
+            <article class="product-card" data-category="kaos">
                 <div class="product-image">
                     <span class="product-tag">Terbatas</span>
-                    <svg viewBox="0 0 200 220" width="160" height="176" aria-label="Kaos Pocket Hitam">
-                        <path d="M55,30 L75,20 Q100,35 125,20 L145,30 L185,60 L165,90 L145,75 L145,200 L55,200 L55,75 L35,90 L15,60 Z" fill="#111111" stroke="#000000" stroke-width="3"/>
-                        <rect x="112" y="75" width="22" height="26" fill="#222222" stroke="#ffffff" stroke-width="2"/>
-                    </svg>
+                    <img src="https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=600&q=80" alt="Kaosku Pocket Hitam">
                 </div>
                 <div class="product-info">
                     <div>
@@ -476,10 +505,7 @@
             <!-- Produk 6 -->
             <article class="product-card" data-category="kaos">
                 <div class="product-image">
-                    <svg viewBox="0 0 200 220" width="160" height="176" aria-label="Kaos Tipografi Putih">
-                        <path d="M55,30 L75,20 Q100,35 125,20 L145,30 L185,60 L165,90 L145,75 L145,200 L55,200 L55,75 L35,90 L15,60 Z" fill="#ffffff" stroke="#111111" stroke-width="3"/>
-                        <text x="100" y="95" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="800" fill="#111111">KAOSKU</text>
-                    </svg>
+                    <img src="https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=600&q=80" alt="Kaosku Signature Logo">
                 </div>
                 <div class="product-info">
                     <div>
