@@ -811,17 +811,35 @@
         </div>
     </footer>
 
-    <div class="modal-overlay" id="checkout-modal">
+    <!-- Modal Keranjang -->
+    <div class="modal-overlay" id="cart-modal">
         <div class="modal-box">
             <div class="modal-header">
-                <h3>Keranjang & Pembayaran</h3>
-                <button class="modal-close" onclick="closeCheckout()">&times;</button>
+                <h3>Keranjang Belanja</h3>
+                <button class="modal-close" onclick="closeCart()">&times;</button>
             </div>
 
             <ul class="cart-list" id="cart-list"></ul>
             <div class="cart-total">
                 <span>Total</span>
                 <span id="cart-total">Rp 0</span>
+            </div>
+
+            <button class="pay-submit" id="to-payment-btn" onclick="goToPayment()">Lanjut ke Pembayaran</button>
+        </div>
+    </div>
+
+    <!-- Modal Pembayaran -->
+    <div class="modal-overlay" id="payment-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Pembayaran</h3>
+                <button class="modal-close" onclick="closePayment()">&times;</button>
+            </div>
+
+            <div class="cart-total" style="border-top:none;padding-top:0;">
+                <span id="payment-summary">0 Produk</span>
+                <span id="payment-total">Rp 0</span>
             </div>
 
             <div class="payment-methods">
@@ -876,9 +894,10 @@
         const cart = [];
         let selectedPayment = 'qris';
         const cartBtn = document.getElementById('cart-btn');
-        const modal = document.getElementById('checkout-modal');
+        const cartModal = document.getElementById('cart-modal');
+        const paymentModal = document.getElementById('payment-modal');
 
-        cartBtn.addEventListener('click', openCheckout);
+        cartBtn.addEventListener('click', openCart);
 
         function parsePrice(priceText) {
             return parseInt(priceText.replace(/[^0-9]/g, ''), 10) || 0;
@@ -899,7 +918,7 @@
 
         function buyNow(productName) {
             addToCart(productName);
-            openCheckout();
+            openPayment();
         }
 
         function removeFromCart(index) {
@@ -911,12 +930,12 @@
         function renderCart() {
             const list = document.getElementById('cart-list');
             const totalEl = document.getElementById('cart-total');
-            const submitBtn = document.getElementById('pay-submit');
+            const toPaymentBtn = document.getElementById('to-payment-btn');
 
             if (cart.length === 0) {
                 list.innerHTML = '<li class="cart-item" style="color:#666;">Keranjang masih kosong.</li>';
                 totalEl.textContent = 'Rp 0';
-                submitBtn.disabled = true;
+                toPaymentBtn.disabled = true;
                 return;
             }
 
@@ -930,16 +949,33 @@
             }).join('');
 
             totalEl.textContent = formatRupiah(total);
-            submitBtn.disabled = false;
+            toPaymentBtn.disabled = false;
         }
 
-        function openCheckout() {
+        function openCart() {
             renderCart();
-            modal.classList.add('open');
+            cartModal.classList.add('open');
         }
 
-        function closeCheckout() {
-            modal.classList.remove('open');
+        function closeCart() {
+            cartModal.classList.remove('open');
+        }
+
+        function goToPayment() {
+            closeCart();
+            openPayment();
+        }
+
+        function openPayment() {
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            document.getElementById('payment-summary').textContent = `${cart.length} Produk`;
+            document.getElementById('payment-total').textContent = formatRupiah(total);
+            document.getElementById('pay-submit').disabled = cart.length === 0;
+            paymentModal.classList.add('open');
+        }
+
+        function closePayment() {
+            paymentModal.classList.remove('open');
         }
 
         function selectPayment(method, btn) {
@@ -967,7 +1003,7 @@
             alert(`Pembayaran sebesar ${formatRupiah(total)} melalui ${methodLabel} berhasil! Terima kasih telah berbelanja di kaosku.`);
             cart.length = 0;
             cartBtn.textContent = 'Keranjang (0)';
-            closeCheckout();
+            closePayment();
         }
 
         function filterProducts(category, btn) {
