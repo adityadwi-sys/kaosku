@@ -88,6 +88,9 @@
         }
 
         .cart-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
             background-color: var(--accent);
             color: var(--accent-text);
             border: none;
@@ -96,6 +99,16 @@
             font-weight: 600;
             cursor: pointer;
             transition: opacity 0.2s;
+        }
+
+        .fly-img {
+            position: fixed;
+            z-index: 1200;
+            pointer-events: none;
+            object-fit: cover;
+            filter: grayscale(100%);
+            border: 1px solid var(--accent);
+            transition: all 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
         .cart-btn:hover {
@@ -348,6 +361,10 @@
         }
 
         .buy-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
             background-color: var(--bg);
             color: var(--accent);
             border: 1px solid var(--accent);
@@ -599,7 +616,13 @@
                     <li><a href="#kontak">Kontak</a></li>
                 </ul>
             </nav>
-            <button class="cart-btn" id="cart-btn">Keranjang (0)</button>
+            <button class="cart-btn" id="cart-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                </svg>
+                <span>Keranjang (<span id="cart-count">0</span>)</span>
+            </button>
         </div>
     </header>
 
@@ -647,7 +670,7 @@
                         <h3 class="product-name">Kaosku Basic Hitam</h3>
                         <p class="product-price">Rp 99.000</p>
                     </div>
-                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Basic Hitam')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Basic Hitam')">Bayar</button></div>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Basic Hitam')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>Keranjang</span></button><button class="pay-now-btn" onclick="buyNow('Kaosku Basic Hitam')">Bayar</button></div>
                 </div>
             </article>
 
@@ -662,7 +685,7 @@
                         <h3 class="product-name">Kaosku Basic Putih</h3>
                         <p class="product-price">Rp 99.000</p>
                     </div>
-                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Basic Putih')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Basic Putih')">Bayar</button></div>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Basic Putih')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>Keranjang</span></button><button class="pay-now-btn" onclick="buyNow('Kaosku Basic Putih')">Bayar</button></div>
                 </div>
             </article>
 
@@ -676,7 +699,7 @@
                         <h3 class="product-name">Kaosku Oversize Line</h3>
                         <p class="product-price">Rp 135.000</p>
                     </div>
-                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Oversize Line')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Oversize Line')">Bayar</button></div>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Oversize Line')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>Keranjang</span></button><button class="pay-now-btn" onclick="buyNow('Kaosku Oversize Line')">Bayar</button></div>
                 </div>
             </article>
 
@@ -690,7 +713,7 @@
                         <h3 class="product-name">Kaosku Boxy Circle</h3>
                         <p class="product-price">Rp 145.000</p>
                     </div>
-                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Boxy Circle')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Boxy Circle')">Bayar</button></div>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Boxy Circle')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>Keranjang</span></button><button class="pay-now-btn" onclick="buyNow('Kaosku Boxy Circle')">Bayar</button></div>
                 </div>
             </article>
 
@@ -705,7 +728,7 @@
                         <h3 class="product-name">Kaosku Pocket Hitam</h3>
                         <p class="product-price">Rp 119.000</p>
                     </div>
-                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Pocket Hitam')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Pocket Hitam')">Bayar</button></div>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Pocket Hitam')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>Keranjang</span></button><button class="pay-now-btn" onclick="buyNow('Kaosku Pocket Hitam')">Bayar</button></div>
                 </div>
             </article>
 
@@ -719,7 +742,7 @@
                         <h3 class="product-name">Kaosku Signature Logo</h3>
                         <p class="product-price">Rp 129.000</p>
                     </div>
-                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Signature Logo')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Signature Logo')">Bayar</button></div>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Signature Logo')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>Keranjang</span></button><button class="pay-now-btn" onclick="buyNow('Kaosku Signature Logo')">Bayar</button></div>
                 </div>
             </article>
 
@@ -734,7 +757,7 @@
                         <h3 class="product-name">Kaosku Chino Slim Hitam</h3>
                         <p class="product-price">Rp 229.000</p>
                     </div>
-                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Chino Slim Hitam')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Chino Slim Hitam')">Bayar</button></div>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Chino Slim Hitam')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>Keranjang</span></button><button class="pay-now-btn" onclick="buyNow('Kaosku Chino Slim Hitam')">Bayar</button></div>
                 </div>
             </article>
 
@@ -749,7 +772,7 @@
                         <h3 class="product-name">Kaosku Straight Denim</h3>
                         <p class="product-price">Rp 259.000</p>
                     </div>
-                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Straight Denim')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Straight Denim')">Bayar</button></div>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Straight Denim')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>Keranjang</span></button><button class="pay-now-btn" onclick="buyNow('Kaosku Straight Denim')">Bayar</button></div>
                 </div>
             </article>
 
@@ -764,7 +787,7 @@
                         <h3 class="product-name">Kaosku Heavy Hoodie Hitam</h3>
                         <p class="product-price">Rp 289.000</p>
                     </div>
-                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Heavy Hoodie Hitam')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Heavy Hoodie Hitam')">Bayar</button></div>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Heavy Hoodie Hitam')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>Keranjang</span></button><button class="pay-now-btn" onclick="buyNow('Kaosku Heavy Hoodie Hitam')">Bayar</button></div>
                 </div>
             </article>
 
@@ -779,7 +802,7 @@
                         <h3 class="product-name">Kaosku Boxy Hoodie</h3>
                         <p class="product-price">Rp 299.000</p>
                     </div>
-                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Boxy Hoodie')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Boxy Hoodie')">Bayar</button></div>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Boxy Hoodie')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>Keranjang</span></button><button class="pay-now-btn" onclick="buyNow('Kaosku Boxy Hoodie')">Bayar</button></div>
                 </div>
             </article>
 
@@ -794,7 +817,7 @@
                         <h3 class="product-name">Kaosku Baseball Cap</h3>
                         <p class="product-price">Rp 89.000</p>
                     </div>
-                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Baseball Cap')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Baseball Cap')">Bayar</button></div>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Baseball Cap')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>Keranjang</span></button><button class="pay-now-btn" onclick="buyNow('Kaosku Baseball Cap')">Bayar</button></div>
                 </div>
             </article>
 
@@ -809,7 +832,7 @@
                         <h3 class="product-name">Kaosku Knit Beanie</h3>
                         <p class="product-price">Rp 79.000</p>
                     </div>
-                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Knit Beanie')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Knit Beanie')">Bayar</button></div>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Knit Beanie')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>Keranjang</span></button><button class="pay-now-btn" onclick="buyNow('Kaosku Knit Beanie')">Bayar</button></div>
                 </div>
             </article>
         </div>
@@ -941,18 +964,48 @@
             return 'Rp ' + num.toLocaleString('id-ID');
         }
 
+        function flyToCart(card) {
+            const img = card ? card.querySelector('.product-image img') : null;
+            if (!img) return;
+            const imgRect = img.getBoundingClientRect();
+            const cartRect = cartBtn.getBoundingClientRect();
+
+            const clone = document.createElement('img');
+            clone.src = img.src;
+            clone.className = 'fly-img';
+            clone.style.left = `${imgRect.left}px`;
+            clone.style.top = `${imgRect.top}px`;
+            clone.style.width = `${imgRect.width}px`;
+            clone.style.height = `${imgRect.height}px`;
+            clone.style.opacity = '0.9';
+            document.body.appendChild(clone);
+
+            requestAnimationFrame(() => {
+                clone.style.left = `${cartRect.left + cartRect.width / 2 - 15}px`;
+                clone.style.top = `${cartRect.top + cartRect.height / 2 - 15}px`;
+                clone.style.width = '30px';
+                clone.style.height = '30px';
+                clone.style.opacity = '0.2';
+                clone.style.borderRadius = '50%';
+            });
+
+            setTimeout(() => {
+                clone.remove();
+                cartBtn.classList.remove('pop');
+                void cartBtn.offsetWidth;
+                cartBtn.classList.add('pop');
+            }, 650);
+        }
+
         function addToCart(productName) {
             const card = Array.from(document.querySelectorAll('.product-card'))
                 .find(el => el.querySelector('.product-name').textContent === productName);
             const price = card ? parsePrice(card.querySelector('.product-price').textContent) : 0;
             cart.push({ name: productName, price });
-            cartBtn.textContent = `Keranjang (${cart.length})`;
+            document.getElementById('cart-count').textContent = cart.length;
             renderCart();
 
-            // Animasi tombol keranjang & toast notifikasi
-            cartBtn.classList.remove('pop');
-            void cartBtn.offsetWidth;
-            cartBtn.classList.add('pop');
+            flyToCart(card);
 
             const toast = document.getElementById('cart-toast');
             toast.textContent = `+1 ${productName} masuk ke keranjang`;
@@ -968,7 +1021,7 @@
 
         function removeFromCart(index) {
             cart.splice(index, 1);
-            cartBtn.textContent = `Keranjang (${cart.length})`;
+            document.getElementById('cart-count').textContent = cart.length;
             renderCart();
         }
 
@@ -1047,7 +1100,7 @@
             const methodLabel = selectedPayment === 'qris' ? 'QRIS' : 'Kartu ATM / Debit';
             alert(`Pembayaran sebesar ${formatRupiah(total)} melalui ${methodLabel} berhasil! Terima kasih telah berbelanja di kaosku.`);
             cart.length = 0;
-            cartBtn.textContent = 'Keranjang (0)';
+            document.getElementById('cart-count').textContent = '0';
             closePayment();
         }
 
