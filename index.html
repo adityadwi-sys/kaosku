@@ -182,9 +182,46 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 2rem;
+            overflow: hidden;
             border-bottom: 1px solid var(--border);
             position: relative;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover .product-image img {
+            transform: scale(1.04);
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .filter-btn {
+            background-color: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 0.45rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background-color: var(--accent);
+            color: var(--accent-text);
+            border-color: var(--accent);
         }
 
         .product-tag {
@@ -337,8 +374,16 @@
 
     <main id="katalog">
         <div class="section-header">
-            <h2>Katalog Baju</h2>
-            <span class="item-count">6 Produk</span>
+            <h2>Katalog Produk</h2>
+            <span class="item-count" id="item-count">12 Produk</span>
+        </div>
+
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterProducts('all', this)">Semua</button>
+            <button class="filter-btn" onclick="filterProducts('kaos', this)">Kaos</button>
+            <button class="filter-btn" onclick="filterProducts('celana', this)">Celana</button>
+            <button class="filter-btn" onclick="filterProducts('hoodie', this)">Hoodie</button>
+            <button class="filter-btn" onclick="filterProducts('topi', this)">Topi</button>
         </div>
 
         <div class="catalog-grid">
@@ -429,7 +474,7 @@
             </article>
 
             <!-- Produk 6 -->
-            <article class="product-card">
+            <article class="product-card" data-category="kaos">
                 <div class="product-image">
                     <svg viewBox="0 0 200 220" width="160" height="176" aria-label="Kaos Tipografi Putih">
                         <path d="M55,30 L75,20 Q100,35 125,20 L145,30 L185,60 L165,90 L145,75 L145,200 L55,200 L55,75 L35,90 L15,60 Z" fill="#ffffff" stroke="#111111" stroke-width="3"/>
@@ -442,6 +487,96 @@
                         <p class="product-price">Rp 129.000</p>
                     </div>
                     <button class="buy-btn" onclick="addToCart('Kaosku Signature Logo')">Tambah ke Keranjang</button>
+                </div>
+            </article>
+
+            <!-- Celana 1 -->
+            <article class="product-card" data-category="celana">
+                <div class="product-image">
+                    <span class="product-tag">Celana</span>
+                    <img src="https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=600&q=80" alt="Celana Chino Hitam">
+                </div>
+                <div class="product-info">
+                    <div>
+                        <h3 class="product-name">Kaosku Chino Slim Hitam</h3>
+                        <p class="product-price">Rp 229.000</p>
+                    </div>
+                    <button class="buy-btn" onclick="addToCart('Kaosku Chino Slim Hitam')">Tambah ke Keranjang</button>
+                </div>
+            </article>
+
+            <!-- Celana 2 -->
+            <article class="product-card" data-category="celana">
+                <div class="product-image">
+                    <span class="product-tag">Celana</span>
+                    <img src="https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=600&q=80" alt="Celana Denim Monokrom">
+                </div>
+                <div class="product-info">
+                    <div>
+                        <h3 class="product-name">Kaosku Straight Denim</h3>
+                        <p class="product-price">Rp 259.000</p>
+                    </div>
+                    <button class="buy-btn" onclick="addToCart('Kaosku Straight Denim')">Tambah ke Keranjang</button>
+                </div>
+            </article>
+
+            <!-- Hoodie 1 -->
+            <article class="product-card" data-category="hoodie">
+                <div class="product-image">
+                    <span class="product-tag">Hoodie</span>
+                    <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=600&q=80" alt="Hoodie Fleece Hitam">
+                </div>
+                <div class="product-info">
+                    <div>
+                        <h3 class="product-name">Kaosku Heavy Hoodie Hitam</h3>
+                        <p class="product-price">Rp 289.000</p>
+                    </div>
+                    <button class="buy-btn" onclick="addToCart('Kaosku Heavy Hoodie Hitam')">Tambah ke Keranjang</button>
+                </div>
+            </article>
+
+            <!-- Hoodie 2 -->
+            <article class="product-card" data-category="hoodie">
+                <div class="product-image">
+                    <span class="product-tag">Hoodie</span>
+                    <img src="https://images.unsplash.com/photo-1578768079052-aa76e52ff62e?auto=format&fit=crop&w=600&q=80" alt="Hoodie Boxy Abu">
+                </div>
+                <div class="product-info">
+                    <div>
+                        <h3 class="product-name">Kaosku Boxy Hoodie</h3>
+                        <p class="product-price">Rp 299.000</p>
+                    </div>
+                    <button class="buy-btn" onclick="addToCart('Kaosku Boxy Hoodie')">Tambah ke Keranjang</button>
+                </div>
+            </article>
+
+            <!-- Topi 1 -->
+            <article class="product-card" data-category="topi">
+                <div class="product-image">
+                    <span class="product-tag">Topi</span>
+                    <img src="https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=600&q=80" alt="Topi Baseball Hitam">
+                </div>
+                <div class="product-info">
+                    <div>
+                        <h3 class="product-name">Kaosku Baseball Cap</h3>
+                        <p class="product-price">Rp 89.000</p>
+                    </div>
+                    <button class="buy-btn" onclick="addToCart('Kaosku Baseball Cap')">Tambah ke Keranjang</button>
+                </div>
+            </article>
+
+            <!-- Topi 2 -->
+            <article class="product-card" data-category="topi">
+                <div class="product-image">
+                    <span class="product-tag">Topi</span>
+                    <img src="https://images.unsplash.com/photo-1575428652377-a2d80e2277fc?auto=format&fit=crop&w=600&q=80" alt="Topi Beanie Monokrom">
+                </div>
+                <div class="product-info">
+                    <div>
+                        <h3 class="product-name">Kaosku Knit Beanie</h3>
+                        <p class="product-price">Rp 79.000</p>
+                    </div>
+                    <button class="buy-btn" onclick="addToCart('Kaosku Knit Beanie')">Tambah ke Keranjang</button>
                 </div>
             </article>
         </div>
@@ -483,6 +618,20 @@
             cartCount++;
             cartBtn.textContent = `Keranjang (${cartCount})`;
             alert(`${productName} ditambahkan ke keranjang!`);
+        }
+
+        function filterProducts(category, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const cards = document.querySelectorAll('.product-card');
+            let visibleCount = 0;
+            cards.forEach(card => {
+                const match = category === 'all' || (card.dataset.category || 'kaos') === category;
+                card.style.display = match ? 'flex' : 'none';
+                if (match) visibleCount++;
+            });
+            document.getElementById('item-count').textContent = `${visibleCount} Produk`;
         }
     </script>
 </body>
