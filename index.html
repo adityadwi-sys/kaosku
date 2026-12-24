@@ -129,24 +129,14 @@
             transform: scale(0.95);
         }
 
-        .click-ripple {
-            position: fixed;
-            width: 24px;
-            height: 24px;
-            border: 2px solid var(--accent);
-            border-radius: 50%;
-            pointer-events: none;
-            z-index: 2000;
-            transform: translate(-50%, -50%) scale(0.3);
-            opacity: 0.85;
-            animation: clickRipple 0.45s ease-out forwards;
+        .clicked-pulse {
+            animation: featurePulse 0.35s ease;
         }
 
-        @keyframes clickRipple {
-            to {
-                transform: translate(-50%, -50%) scale(2.4);
-                opacity: 0;
-            }
+        @keyframes featurePulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.94); }
+            100% { transform: scale(1); }
         }
 
         .cart-toast {
@@ -971,12 +961,11 @@
 
     <script>
         document.addEventListener('click', (e) => {
-            const ripple = document.createElement('span');
-            ripple.className = 'click-ripple';
-            ripple.style.left = `${e.clientX}px`;
-            ripple.style.top = `${e.clientY}px`;
-            document.body.appendChild(ripple);
-            setTimeout(() => ripple.remove(), 450);
+            const target = e.target.closest('button, a, .pay-option, .filter-btn');
+            if (!target) return;
+            target.classList.remove('clicked-pulse');
+            void target.offsetWidth;
+            target.classList.add('clicked-pulse');
         });
 
         const cart = [];
