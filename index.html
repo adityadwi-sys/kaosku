@@ -73,16 +73,17 @@
             display: inline-block;
             text-decoration: none;
             color: var(--text);
-            background-color: var(--surface);
-            border: 1px solid var(--border);
-            padding: 0.45rem 0.9rem;
-            font-size: 0.9rem;
+            background-color: var(--bg);
+            border: 1px solid #d4d4d4;
+            border-radius: 4px;
+            padding: 0.4rem 0.85rem;
+            font-size: 0.88rem;
             font-weight: 600;
-            transition: background-color 0.2s, border-color 0.2s;
+            transition: border-color 0.2s, background-color 0.2s;
         }
 
         nav a:hover {
-            background-color: #e8e8e8;
+            background-color: var(--surface);
             border-color: var(--accent);
         }
 
@@ -298,21 +299,40 @@
             margin-bottom: 1rem;
         }
 
-        .buy-btn {
+        .product-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .buy-btn,
+        .pay-now-btn {
             width: 100%;
+            padding: 0.6rem 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s, opacity 0.2s;
+        }
+
+        .buy-btn {
             background-color: var(--bg);
             color: var(--accent);
             border: 1px solid var(--accent);
-            padding: 0.65rem;
-            font-size: 0.9rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background-color 0.2s, color 0.2s;
         }
 
         .buy-btn:hover {
+            background-color: var(--surface);
+        }
+
+        .pay-now-btn {
             background-color: var(--accent);
             color: var(--accent-text);
+            border: 1px solid var(--accent);
+        }
+
+        .pay-now-btn:hover {
+            opacity: 0.85;
         }
 
         /* Footer */
@@ -595,7 +615,7 @@
                         <h3 class="product-name">Kaosku Basic Hitam</h3>
                         <p class="product-price">Rp 99.000</p>
                     </div>
-                    <button class="buy-btn" onclick="addToCart('Kaosku Basic Hitam')">Tambah ke Keranjang</button>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Basic Hitam')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Basic Hitam')">Bayar</button></div>
                 </div>
             </article>
 
@@ -610,7 +630,7 @@
                         <h3 class="product-name">Kaosku Basic Putih</h3>
                         <p class="product-price">Rp 99.000</p>
                     </div>
-                    <button class="buy-btn" onclick="addToCart('Kaosku Basic Putih')">Tambah ke Keranjang</button>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Basic Putih')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Basic Putih')">Bayar</button></div>
                 </div>
             </article>
 
@@ -624,7 +644,7 @@
                         <h3 class="product-name">Kaosku Oversize Line</h3>
                         <p class="product-price">Rp 135.000</p>
                     </div>
-                    <button class="buy-btn" onclick="addToCart('Kaosku Oversize Line')">Tambah ke Keranjang</button>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Oversize Line')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Oversize Line')">Bayar</button></div>
                 </div>
             </article>
 
@@ -638,7 +658,7 @@
                         <h3 class="product-name">Kaosku Boxy Circle</h3>
                         <p class="product-price">Rp 145.000</p>
                     </div>
-                    <button class="buy-btn" onclick="addToCart('Kaosku Boxy Circle')">Tambah ke Keranjang</button>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Boxy Circle')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Boxy Circle')">Bayar</button></div>
                 </div>
             </article>
 
@@ -653,7 +673,7 @@
                         <h3 class="product-name">Kaosku Pocket Hitam</h3>
                         <p class="product-price">Rp 119.000</p>
                     </div>
-                    <button class="buy-btn" onclick="addToCart('Kaosku Pocket Hitam')">Tambah ke Keranjang</button>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Pocket Hitam')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Pocket Hitam')">Bayar</button></div>
                 </div>
             </article>
 
@@ -667,7 +687,7 @@
                         <h3 class="product-name">Kaosku Signature Logo</h3>
                         <p class="product-price">Rp 129.000</p>
                     </div>
-                    <button class="buy-btn" onclick="addToCart('Kaosku Signature Logo')">Tambah ke Keranjang</button>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Signature Logo')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Signature Logo')">Bayar</button></div>
                 </div>
             </article>
 
@@ -682,7 +702,7 @@
                         <h3 class="product-name">Kaosku Chino Slim Hitam</h3>
                         <p class="product-price">Rp 229.000</p>
                     </div>
-                    <button class="buy-btn" onclick="addToCart('Kaosku Chino Slim Hitam')">Tambah ke Keranjang</button>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Chino Slim Hitam')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Chino Slim Hitam')">Bayar</button></div>
                 </div>
             </article>
 
@@ -697,7 +717,7 @@
                         <h3 class="product-name">Kaosku Straight Denim</h3>
                         <p class="product-price">Rp 259.000</p>
                     </div>
-                    <button class="buy-btn" onclick="addToCart('Kaosku Straight Denim')">Tambah ke Keranjang</button>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Straight Denim')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Straight Denim')">Bayar</button></div>
                 </div>
             </article>
 
@@ -712,7 +732,7 @@
                         <h3 class="product-name">Kaosku Heavy Hoodie Hitam</h3>
                         <p class="product-price">Rp 289.000</p>
                     </div>
-                    <button class="buy-btn" onclick="addToCart('Kaosku Heavy Hoodie Hitam')">Tambah ke Keranjang</button>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Heavy Hoodie Hitam')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Heavy Hoodie Hitam')">Bayar</button></div>
                 </div>
             </article>
 
@@ -727,7 +747,7 @@
                         <h3 class="product-name">Kaosku Boxy Hoodie</h3>
                         <p class="product-price">Rp 299.000</p>
                     </div>
-                    <button class="buy-btn" onclick="addToCart('Kaosku Boxy Hoodie')">Tambah ke Keranjang</button>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Boxy Hoodie')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Boxy Hoodie')">Bayar</button></div>
                 </div>
             </article>
 
@@ -742,7 +762,7 @@
                         <h3 class="product-name">Kaosku Baseball Cap</h3>
                         <p class="product-price">Rp 89.000</p>
                     </div>
-                    <button class="buy-btn" onclick="addToCart('Kaosku Baseball Cap')">Tambah ke Keranjang</button>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Baseball Cap')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Baseball Cap')">Bayar</button></div>
                 </div>
             </article>
 
@@ -757,7 +777,7 @@
                         <h3 class="product-name">Kaosku Knit Beanie</h3>
                         <p class="product-price">Rp 79.000</p>
                     </div>
-                    <button class="buy-btn" onclick="addToCart('Kaosku Knit Beanie')">Tambah ke Keranjang</button>
+                    <div class="product-actions"><button class="buy-btn" onclick="addToCart('Kaosku Knit Beanie')">+ Keranjang</button><button class="pay-now-btn" onclick="buyNow('Kaosku Knit Beanie')">Bayar</button></div>
                 </div>
             </article>
         </div>
@@ -875,6 +895,11 @@
             cart.push({ name: productName, price });
             cartBtn.textContent = `Keranjang (${cart.length})`;
             renderCart();
+        }
+
+        function buyNow(productName) {
+            addToCart(productName);
+            openCheckout();
         }
 
         function removeFromCart(index) {
