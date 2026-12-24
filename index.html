@@ -102,6 +102,38 @@
             opacity: 0.85;
         }
 
+        .cart-btn.pop {
+            animation: cartPop 0.35s ease;
+        }
+
+        @keyframes cartPop {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.18); }
+            100% { transform: scale(1); }
+        }
+
+        .cart-toast {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background-color: var(--accent);
+            color: var(--accent-text);
+            padding: 0.75rem 1.25rem;
+            font-size: 0.88rem;
+            font-weight: 600;
+            border: 1px solid #333333;
+            z-index: 1100;
+            opacity: 0;
+            transform: translateY(16px);
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .cart-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
         /* Hero Section */
         .hero {
             position: relative;
@@ -890,6 +922,8 @@
         </div>
     </div>
 
+    <div class="cart-toast" id="cart-toast"></div>
+
     <script>
         const cart = [];
         let selectedPayment = 'qris';
@@ -914,6 +948,17 @@
             cart.push({ name: productName, price });
             cartBtn.textContent = `Keranjang (${cart.length})`;
             renderCart();
+
+            // Animasi tombol keranjang & toast notifikasi
+            cartBtn.classList.remove('pop');
+            void cartBtn.offsetWidth;
+            cartBtn.classList.add('pop');
+
+            const toast = document.getElementById('cart-toast');
+            toast.textContent = `+1 ${productName} masuk ke keranjang`;
+            toast.classList.add('show');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
         }
 
         function buyNow(productName) {
