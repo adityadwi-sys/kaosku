@@ -125,6 +125,31 @@
             100% { transform: scale(1); }
         }
 
+        button:active,
+        a:active {
+            transform: scale(0.95);
+        }
+
+        .click-ripple {
+            position: fixed;
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 2000;
+            transform: translate(-50%, -50%) scale(0.3);
+            opacity: 0.85;
+            animation: clickRipple 0.45s ease-out forwards;
+        }
+
+        @keyframes clickRipple {
+            to {
+                transform: translate(-50%, -50%) scale(2.4);
+                opacity: 0;
+            }
+        }
+
         .cart-toast {
             position: fixed;
             bottom: 1.5rem;
@@ -948,6 +973,15 @@
     <div class="cart-toast" id="cart-toast"></div>
 
     <script>
+        document.addEventListener('click', (e) => {
+            const ripple = document.createElement('span');
+            ripple.className = 'click-ripple';
+            ripple.style.left = `${e.clientX}px`;
+            ripple.style.top = `${e.clientY}px`;
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 450);
+        });
+
         const cart = [];
         let selectedPayment = 'qris';
         const cartBtn = document.getElementById('cart-btn');
