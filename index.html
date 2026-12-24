@@ -1028,7 +1028,7 @@
             }, 650);
         }
 
-        function addToCart(productName) {
+        function addToCart(productName, skipAnimation = false) {
             const card = Array.from(document.querySelectorAll('.product-card'))
                 .find(el => el.querySelector('.product-name').textContent === productName);
             const price = card ? parsePrice(card.querySelector('.product-price').textContent) : 0;
@@ -1036,17 +1036,19 @@
             document.getElementById('cart-count').textContent = cart.length;
             renderCart();
 
-            flyToCart(card);
+            if (!skipAnimation) {
+                flyToCart(card);
 
-            const toast = document.getElementById('cart-toast');
-            toast.textContent = `+1 ${productName} masuk ke keranjang`;
-            toast.classList.add('show');
-            clearTimeout(window.toastTimer);
-            window.toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+                const toast = document.getElementById('cart-toast');
+                toast.textContent = `+1 ${productName} masuk ke keranjang`;
+                toast.classList.add('show');
+                clearTimeout(window.toastTimer);
+                window.toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+            }
         }
 
         function buyNow(productName) {
-            addToCart(productName);
+            addToCart(productName, true);
             openPayment();
         }
 
