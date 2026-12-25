@@ -87,6 +87,74 @@
             border-color: var(--accent);
         }
 
+        .header-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header-pay-btn {
+            display: none;
+            background-color: var(--bg);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 0.5rem 0.9rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .header-pay-btn:hover {
+            background-color: var(--accent);
+            color: var(--accent-text);
+        }
+
+        .header-pay-btn.visible {
+            display: inline-block;
+        }
+
+        .gmaps-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: var(--bg);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 0.45rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 0.5rem;
+        }
+
+        .gmaps-btn:hover {
+            background: var(--surface);
+        }
+
+        .gmaps-preview {
+            display: none;
+            border: 1px solid var(--border);
+            margin-bottom: 0.5rem;
+        }
+
+        .gmaps-preview iframe {
+            width: 100%;
+            height: 150px;
+            border: 0;
+            display: block;
+        }
+
+        .gmaps-coords {
+            font-size: 0.75rem;
+            color: var(--muted);
+            padding: 0.35rem 0.5rem;
+            background: var(--surface);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
         .cart-btn {
             display: inline-flex;
             align-items: center;
@@ -703,13 +771,16 @@
                     <li><a href="#kontak">Kontak</a></li>
                 </ul>
             </nav>
-            <button class="cart-btn" id="cart-btn">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
-                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
-                </svg>
-                <span>Keranjang (<span id="cart-count">0</span>)</span>
-            </button>
+            <div class="header-actions">
+                <button class="cart-btn" id="cart-btn">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                    </svg>
+                    <span>Keranjang (<span id="cart-count">0</span>)</span>
+                </button>
+                <button class="header-pay-btn" id="header-pay-btn" onclick="goToPayment()">Bayar</button>
+            </div>
         </div>
     </header>
 
@@ -984,6 +1055,19 @@
                 <input type="text" id="cust-name" class="checkout-input" placeholder="Nama Penerima">
                 <input type="tel" id="cust-phone" class="checkout-input" placeholder="Nomor HP (contoh: 08123456789)">
                 <textarea id="cust-address" class="checkout-textarea" rows="2" placeholder="Alamat lengkap (Jalan, RT/RW, Kecamatan, Kota, Kode Pos)"></textarea>
+                <button type="button" class="gmaps-btn" onclick="pinLocation()">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                    </svg>
+                    <span>Tandai Titik Lokasi (Google Maps)</span>
+                </button>
+                <div class="gmaps-preview" id="gmaps-preview">
+                    <iframe id="gmaps-frame" loading="lazy" allowfullscreen></iframe>
+                    <div class="gmaps-coords">
+                        <span id="gmaps-coord-text">Lokasi belum ditandai</span>
+                        <a id="gmaps-link" href="#" target="_blank" rel="noopener" style="color:#111;font-weight:600;">Buka di Maps</a>
+                    </div>
+                </div>
             </div>
 
             <div class="checkout-section">
@@ -1131,12 +1215,18 @@
             }, 650);
         }
 
+        function updateHeaderPayBtn() {
+            const headerPayBtn = document.getElementById('header-pay-btn');
+            headerPayBtn.classList.toggle('visible', cart.length > 0);
+        }
+
         function addToCart(productName, skipAnimation = false) {
             const card = Array.from(document.querySelectorAll('.product-card'))
                 .find(el => el.querySelector('.product-name').textContent === productName);
             const price = card ? parsePrice(card.querySelector('.product-price').textContent) : 0;
             cart.push({ name: productName, price });
             document.getElementById('cart-count').textContent = cart.length;
+            updateHeaderPayBtn();
             renderCart();
 
             if (!skipAnimation) {
@@ -1164,6 +1254,7 @@
         function removeFromCart(index) {
             cart.splice(index, 1);
             document.getElementById('cart-count').textContent = cart.length;
+            updateHeaderPayBtn();
             renderCart();
         }
 
@@ -1307,9 +1398,35 @@
             } else {
                 cart.length = 0;
                 document.getElementById('cart-count').textContent = '0';
+                updateHeaderPayBtn();
             }
             appliedDiscount = 0;
             closePayment();
+        }
+
+        function pinLocation() {
+            const preview = document.getElementById('gmaps-preview');
+            const frame = document.getElementById('gmaps-frame');
+            const coordText = document.getElementById('gmaps-coord-text');
+            const link = document.getElementById('gmaps-link');
+
+            const setCoords = (lat, lng, label) => {
+                preview.style.display = 'block';
+                frame.src = `https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
+                coordText.textContent = label || `Titik: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+                link.href = `https://www.google.com/maps?q=${lat},${lng}`;
+            };
+
+            if (navigator.geolocation) {
+                coordText.textContent = 'Mencari lokasi...';
+                preview.style.display = 'block';
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => setCoords(pos.coords.latitude, pos.coords.longitude),
+                    () => setCoords(-6.200000, 106.816666, 'Titik default: Jakarta (-6.20000, 106.81667)')
+                );
+            } else {
+                setCoords(-6.200000, 106.816666, 'Titik default: Jakarta (-6.20000, 106.81667)');
+            }
         }
 
         function filterProducts(category, btn) {
