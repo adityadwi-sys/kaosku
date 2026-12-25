@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>kaosku — Marketplace Kaos Minimalis</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
     <style>
         :root {
             --bg: #ffffff;
@@ -1629,6 +1631,45 @@
                 setCoords(-6.200000, 106.816666, 'Titik default: Jakarta (-6.20000, 106.81667)');
             }
         }
+
+        async function loadProductsFromSupabase() {
+            if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY || !window.supabase) return;
+            try {
+                const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+                const { data, error } = await sb.from('products').select('*').order('created_at', { ascending: false });
+                if (error || !data || data.length === 0) return;
+
+                const grid = document.querySelector('.catalog-grid');
+                const cartIcon = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
+                grid.innerHTML = data.map(p => {
+                    const safeName = p.name.replace(/'/g, "\\'");
+                    const tagHtml = p.tag ? `<span class="product-tag">${p.tag}</span>` : '';
+                    return `
+                    <article class="product-card" data-category="${p.category}">
+                        <div class="product-image">
+                            ${tagHtml}
+                            <img src="${p.image_url}" alt="${p.name}">
+                        </div>
+                        <div class="product-info">
+                            <div>
+                                <h3 class="product-name">${p.name}</h3>
+                                <p class="product-price">${formatRupiah(Number(p.price))}</p>
+                            </div>
+                            <div class="product-actions">
+                                <button class="buy-btn" onclick="addToCart('${safeName}')">${cartIcon}<span>Keranjang</span></button>
+                                <button class="pay-now-btn" onclick="buyNow('${safeName}')">Bayar</button>
+                            </div>
+                        </div>
+                    </article>`;
+                }).join('');
+                document.getElementById('item-count').textContent = `${data.length} Produk`;
+                updateProductCardControls();
+            } catch (e) {
+                console.warn('Supabase fallback to static catalog:', e);
+            }
+        }
+
+        loadProductsFromSupabase();
 
         function filterProducts(category, btn) {
             document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));

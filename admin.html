@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin — kaosku</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --surface: #f5f5f5;
+            --text: #111111;
+            --muted: #666666;
+            --border: #e0e0e0;
+            --accent: #000000;
+            --accent-text: #ffffff;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            background: var(--surface);
+            color: var(--text);
+            line-height: 1.5;
+        }
+        header {
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo { font-size: 1.4rem; font-weight: 800; text-decoration: none; color: var(--accent); }
+        .btn {
+            background: var(--accent);
+            color: var(--accent-text);
+            border: 1px solid var(--accent);
+            padding: 0.5rem 1rem;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-outline {
+            background: var(--bg);
+            color: var(--accent);
+        }
+        main {
+            max-width: 960px;
+            margin: 2rem auto;
+            padding: 0 1.25rem;
+        }
+        .card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        h2 { font-size: 1.25rem; margin-bottom: 1rem; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; }
+        input, select {
+            width: 100%;
+            padding: 0.55rem;
+            border: 1px solid var(--border);
+            margin-bottom: 0.85rem;
+            font-size: 0.9rem;
+        }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .product-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--surface);
+        }
+        .product-row img {
+            width: 52px;
+            height: 64px;
+            object-fit: cover;
+            border: 1px solid var(--border);
+        }
+        .product-meta { flex: 1; }
+        .row-actions { display: flex; gap: 0.5rem; }
+        .notice {
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            padding: 0.85rem 1rem;
+            margin-bottom: 1.25rem;
+            font-size: 0.88rem;
+        }
+        @media (max-width: 640px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">kaosku admin</a>
+        <div style="display:flex;gap:0.5rem;">
+            <a href="index.html" class="btn btn-outline" style="text-decoration:none;">Lihat Toko</a>
+            <button class="btn" id="logout-btn" style="display:none;" onclick="logout()">Keluar</button>
+        </div>
+    </header>
+
+    <main>
+        <div id="config-warning" class="notice" style="display:none;">
+            <strong>Konfigurasi Supabase belum diisi.</strong> Silakan isi <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> di file <code>supabase-config.js</code> terlebih dahulu.
+        </div>
+
+        <!-- Login Card -->
+        <section class="card" id="login-section" style="max-width:420px;margin:2rem auto;">
+            <h2>Login Admin</h2>
+            <label for="login-email">Email</label>
+            <input type="email" id="login-email" placeholder="admin@kaosku.id">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" placeholder="••••••••">
+            <button class="btn" style="width:100%;" onclick="login()">Masuk</button>
+            <p id="login-error" style="color:#c00;font-size:0.85rem;margin-top:0.6rem;"></p>
+        </section>
+
+        <!-- Dashboard -->
+        <section id="dashboard-section" style="display:none;">
+            <div class="card">
+                <h2 id="form-title">Tambah Produk Baru</h2>
+                <input type="hidden" id="edit-id">
+                <div class="grid-2">
+                    <div>
+                        <label for="prod-name">Nama Produk</label>
+                        <input type="text" id="prod-name" placeholder="Contoh: Kaosku Basic Hitam">
+                    </div>
+                    <div>
+                        <label for="prod-price">Harga (Rp)</label>
+                        <input type="number" id="prod-price" placeholder="99000">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div>
+                        <label for="prod-category">Kategori</label>
+                        <select id="prod-category">
+                            <option value="kaos">Kaos</option>
+                            <option value="celana">Celana</option>
+                            <option value="hoodie">Hoodie</option>
+                            <option value="topi">Topi</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="prod-tag">Tag (Opsional)</label>
+                        <input type="text" id="prod-tag" placeholder="Terlaris / Baru / Terbatas">
+                    </div>
+                </div>
+                <label for="prod-file">Upload Foto Produk (atau isi URL di bawah)</label>
+                <input type="file" id="prod-file" accept="image/*">
+                <label for="prod-image">URL Foto Produk</label>
+                <input type="url" id="prod-image" placeholder="https://...">
+
+                <div style="display:flex;gap:0.5rem;">
+                    <button class="btn" id="save-btn" onclick="saveProduct()">Simpan Produk</button>
+                    <button class="btn btn-outline" id="cancel-edit-btn" style="display:none;" onclick="resetForm()">Batal Edit</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Daftar Produk (<span id="admin-count">0</span>)</h2>
+                <div id="admin-product-list">Memuat produk...</div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let sb = null;
+        if (window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
+            sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+        } else {
+            document.getElementById('config-warning').style.display = 'block';
+        }
+
+        async function checkSession() {
+            if (!sb) return;
+            const { data: { session } } = await sb.auth.getSession();
+            if (session) {
+                document.getElementById('login-section').style.display = 'none';
+                document.getElementById('dashboard-section').style.display = 'block';
+                document.getElementById('logout-btn').style.display = 'inline-block';
+                loadProducts();
+            } else {
+                document.getElementById('login-section').style.display = 'block';
+                document.getElementById('dashboard-section').style.display = 'none';
+                document.getElementById('logout-btn').style.display = 'none';
+            }
+        }
+
+        async function login() {
+            if (!sb) return;
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const errEl = document.getElementById('login-error');
+            errEl.textContent = '';
+
+            const { error } = await sb.auth.signInWithPassword({ email, password });
+            if (error) {
+                errEl.textContent = 'Login gagal: ' + error.message;
+                return;
+            }
+            checkSession();
+        }
+
+        async function logout() {
+            if (!sb) return;
+            await sb.auth.signOut();
+            checkSession();
+        }
+
+        async function loadProducts() {
+            const listEl = document.getElementById('admin-product-list');
+            const { data, error } = await sb.from('products').select('*').order('created_at', { ascending: false });
+            if (error) {
+                listEl.textContent = 'Gagal memuat produk: ' + error.message;
+                return;
+            }
+            document.getElementById('admin-count').textContent = data.length;
+            if (data.length === 0) {
+                listEl.innerHTML = '<p style="color:#666;">Belum ada produk di database.</p>';
+                return;
+            }
+            listEl.innerHTML = data.map(p => `
+                <div class="product-row">
+                    <img src="${p.image_url}" alt="${p.name}">
+                    <div class="product-meta">
+                        <strong>${p.name}</strong> ${p.tag ? `<small>[${p.tag}]</small>` : ''}<br>
+                        <small style="color:#666;">${p.category.toUpperCase()} • Rp ${Number(p.price).toLocaleString('id-ID')}</small>
+                    </div>
+                    <div class="row-actions">
+                        <button class="btn btn-outline" onclick='editProduct(${JSON.stringify(p)})'>Edit</button>
+                        <button class="btn" onclick="deleteProduct('${p.id}')">Hapus</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function saveProduct() {
+            const id = document.getElementById('edit-id').value;
+            const name = document.getElementById('prod-name').value.trim();
+            const price = parseInt(document.getElementById('prod-price').value, 10);
+            const category = document.getElementById('prod-category').value;
+            const tag = document.getElementById('prod-tag').value.trim();
+            const fileInput = document.getElementById('prod-file');
+            let image_url = document.getElementById('prod-image').value.trim();
+
+            if (!name || !price) {
+                alert('Nama produk dan harga wajib diisi.');
+                return;
+            }
+
+            const saveBtn = document.getElementById('save-btn');
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Menyimpan...';
+
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                const fileName = `${Date.now()}-${file.name.replace(/\s+/g, '-')}`;
+                const { error: upErr } = await sb.storage.from('products').upload(fileName, file);
+                if (upErr) {
+                    alert('Gagal upload foto: ' + upErr.message);
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = 'Simpan Produk';
+                    return;
+                }
+                const { data: pub } = sb.storage.from('products').getPublicUrl(fileName);
+                image_url = pub.publicUrl;
+            }
+
+            if (!image_url) {
+                alert('Silakan upload foto atau masukkan URL foto.');
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Simpan Produk';
+                return;
+            }
+
+            const payload = { name, price, category, tag, image_url };
+            const { error } = id
+                ? await sb.from('products').update(payload).eq('id', id)
+                : await sb.from('products').insert([payload]);
+
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Simpan Produk';
+
+            if (error) {
+                alert('Gagal menyimpan: ' + error.message);
+                return;
+            }
+            resetForm();
+            loadProducts();
+        }
+
+        function editProduct(p) {
+            document.getElementById('edit-id').value = p.id;
+            document.getElementById('prod-name').value = p.name;
+            document.getElementById('prod-price').value = p.price;
+            document.getElementById('prod-category').value = p.category;
+            document.getElementById('prod-tag').value = p.tag || '';
+            document.getElementById('prod-image').value = p.image_url;
+            document.getElementById('form-title').textContent = 'Edit Produk';
+            document.getElementById('cancel-edit-btn').style.display = 'inline-block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetForm() {
+            document.getElementById('edit-id').value = '';
+            document.getElementById('prod-name').value = '';
+            document.getElementById('prod-price').value = '';
+            document.getElementById('prod-category').value = 'kaos';
+            document.getElementById('prod-tag').value = '';
+            document.getElementById('prod-image').value = '';
+            document.getElementById('prod-file').value = '';
+            document.getElementById('form-title').textContent = 'Tambah Produk Baru';
+            document.getElementById('cancel-edit-btn').style.display = 'none';
+        }
+
+        async function deleteProduct(id) {
+            if (!confirm('Yakin ingin menghapus produk ini?')) return;
+            const { error } = await sb.from('products').delete().eq('id', id);
+            if (error) {
+                alert('Gagal menghapus: ' + error.message);
+                return;
+            }
+            loadProducts();
+        }
+
+        checkSession();
+    </script>
+</body>
+</html>
