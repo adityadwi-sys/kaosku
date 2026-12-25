@@ -464,6 +464,33 @@
             opacity: 0.85;
         }
 
+        .card-qty-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid var(--accent);
+            background-color: var(--surface);
+            width: 100%;
+        }
+
+        .card-qty-btn {
+            background-color: var(--accent);
+            color: var(--accent-text);
+            border: none;
+            width: 32px;
+            height: 100%;
+            min-height: 36px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .card-qty-val {
+            font-size: 0.9rem;
+            font-weight: 700;
+            padding: 0 0.4rem;
+        }
+
         /* Footer */
         footer {
             background-color: var(--accent);
@@ -1215,18 +1242,65 @@
             }, 650);
         }
 
+        function getTotalCartCount() {
+            return cart.reduce((sum, item) => sum + item.qty, 0);
+        }
+
         function updateHeaderPayBtn() {
-            const headerPayBtn = document.getElementById('header-pay-btn');
-            headerPayBtn.classList.toggle('visible', cart.length > 0);
+            const totalCount = getTotalCartCount();
+            document.getElementById('cart-count').textContent = totalCount;
+            document.getElementById('header-pay-btn').classList.toggle('visible', totalCount > 0);
+        }
+
+        function updateProductCardControls() {
+            const cartIcon = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
+            document.querySelectorAll('.product-card').forEach(card => {
+                const name = card.querySelector('.product-name').textContent;
+                const actions = card.querySelector('.product-actions');
+                if (!actions) return;
+                const item = cart.find(c => c.name === name);
+                const firstSlot = actions.firstElementChild;
+                if (!firstSlot) return;
+
+                if (item && item.qty > 0) {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'card-qty-controls';
+                    wrapper.innerHTML = `<button type="button" class="card-qty-btn" onclick="changeCartQty('${name.replace(/'/g, "\\'")}', -1)">-</button><span class="card-qty-val">${item.qty}</span><button type="button" class="card-qty-btn" onclick="changeCartQty('${name.replace(/'/g, "\\'")}', 1)">+</button>`;
+                    actions.replaceChild(wrapper, firstSlot);
+                } else {
+                    const btn = document.createElement('button');
+                    btn.className = 'buy-btn';
+                    btn.setAttribute('onclick', `addToCart('${name.replace(/'/g, "\\'")}')`);
+                    btn.innerHTML = `${cartIcon}<span>Keranjang</span>`;
+                    actions.replaceChild(btn, firstSlot);
+                }
+            });
+        }
+
+        function changeCartQty(productName, delta) {
+            const idx = cart.findIndex(c => c.name === productName);
+            if (idx === -1) return;
+            cart[idx].qty += delta;
+            if (cart[idx].qty <= 0) {
+                cart.splice(idx, 1);
+            }
+            updateHeaderPayBtn();
+            updateProductCardControls();
+            renderCart();
         }
 
         function addToCart(productName, skipAnimation = false) {
             const card = Array.from(document.querySelectorAll('.product-card'))
                 .find(el => el.querySelector('.product-name').textContent === productName);
             const price = card ? parsePrice(card.querySelector('.product-price').textContent) : 0;
-            cart.push({ name: productName, price });
-            document.getElementById('cart-count').textContent = cart.length;
+            const existing = cart.find(c => c.name === productName);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ name: productName, price, qty: 1 });
+            }
             updateHeaderPayBtn();
+            updateProductCardControls();
             renderCart();
 
             if (!skipAnimation) {
@@ -1253,8 +1327,8 @@
 
         function removeFromCart(index) {
             cart.splice(index, 1);
-            document.getElementById('cart-count').textContent = cart.length;
             updateHeaderPayBtn();
+            updateProductCardControls();
             renderCart();
         }
 
@@ -1272,10 +1346,11 @@
 
             let total = 0;
             list.innerHTML = cart.map((item, idx) => {
-                total += item.price;
+                const lineTotal = item.price * item.qty;
+                total += lineTotal;
                 return `<li class="cart-item">
-                    <span>${item.name}</span>
-                    <span>${formatRupiah(item.price)} <button class="cart-remove" onclick="removeFromCart(${idx})">Hapus</button></span>
+                    <span>${item.qty}x ${item.name}</span>
+                    <span>${formatRupiah(lineTotal)} <button class="cart-remove" onclick="removeFromCart(${idx})">Hapus</button></span>
                 </li>`;
             }).join('');
 
@@ -1310,7 +1385,7 @@
         function getSubtotal() {
             return directBuyItem
                 ? directBuyItem.price * directBuyItem.qty
-                : cart.reduce((sum, item) => sum + item.price, 0);
+                : cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
         }
 
         function applyVoucher() {
@@ -1338,7 +1413,7 @@
 
             const summaryText = directBuyItem
                 ? `${directBuyItem.qty}x ${directBuyItem.name}`
-                : `${cart.length} Produk di Keranjang`;
+                : `${getTotalCartCount()} Produk di Keranjang`;
 
             document.getElementById('payment-summary').textContent = summaryText;
             document.getElementById('direct-qty-controls').style.display = directBuyItem ? 'inline-flex' : 'none';
@@ -1397,8 +1472,8 @@
                 directBuyItem = null;
             } else {
                 cart.length = 0;
-                document.getElementById('cart-count').textContent = '0';
                 updateHeaderPayBtn();
+                updateProductCardControls();
             }
             appliedDiscount = 0;
             closePayment();
