@@ -645,26 +645,46 @@
         }
 
         .payment-methods {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
+            display: flex;
+            flex-direction: column;
             gap: 0.5rem;
             margin-bottom: 1rem;
         }
 
         .pay-option {
             border: 1px solid var(--border);
-            padding: 0.6rem;
-            text-align: center;
-            font-size: 0.85rem;
+            padding: 0.65rem 0.85rem;
+            text-align: left;
+            font-size: 0.88rem;
             font-weight: 600;
             cursor: pointer;
             background: var(--bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
         .pay-option.active {
-            background: var(--accent);
-            color: var(--accent-text);
+            background: var(--surface);
+            color: var(--text);
             border-color: var(--accent);
+        }
+
+        .pay-radio {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            display: inline-block;
+            position: relative;
+        }
+
+        .pay-option.active .pay-radio::after {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            background: var(--accent);
+            border-radius: 50%;
         }
 
         .pay-panel {
@@ -1129,30 +1149,25 @@
                 </div>
             </div>
 
-            <div class="payment-methods">
-                <button type="button" class="pay-option active" onclick="selectPayment('qris', this)">QRIS</button>
-                <button type="button" class="pay-option" onclick="selectPayment('card', this)">Kartu ATM / Debit</button>
-            </div>
-
-            <div class="pay-panel" id="panel-qris">
-                <div class="qris-box">
-                    <p style="margin-bottom:0.5rem;font-weight:600;">Scan QRIS untuk membayar</p>
-                    <svg viewBox="0 0 100 100" width="120" height="120" style="background:#fff;padding:6px;border:1px solid #111;">
-                        <rect x="6" y="6" width="26" height="26" fill="none" stroke="#111" stroke-width="4"/>
-                        <rect x="13" y="13" width="12" height="12" fill="#111"/>
-                        <rect x="68" y="6" width="26" height="26" fill="none" stroke="#111" stroke-width="4"/>
-                        <rect x="75" y="13" width="12" height="12" fill="#111"/>
-                        <rect x="6" y="68" width="26" height="26" fill="none" stroke="#111" stroke-width="4"/>
-                        <rect x="13" y="75" width="12" height="12" fill="#111"/>
-                        <rect x="42" y="10" width="8" height="8" fill="#111"/>
-                        <rect x="42" y="26" width="14" height="8" fill="#111"/>
-                        <rect x="10" y="42" width="16" height="8" fill="#111"/>
-                        <rect x="38" y="42" width="24" height="24" fill="#111"/>
-                        <rect x="70" y="44" width="18" height="8" fill="#111"/>
-                        <rect x="44" y="74" width="12" height="16" fill="#111"/>
-                        <rect x="68" y="70" width="22" height="22" fill="#111"/>
-                    </svg>
-                    <p style="margin-top:0.4rem;color:#666;">Mendukung semua e-wallet &amp; m-banking</p>
+            <div class="checkout-section" style="border-bottom:none;padding-bottom:0;">
+                <label style="display:block;font-size:0.82rem;font-weight:600;margin-bottom:0.4rem;">Metode Pembayaran</label>
+                <div class="payment-methods">
+                    <button type="button" class="pay-option active" onclick="selectPayment('qris', this)">
+                        <span>QRIS (E-Wallet &amp; M-Banking)</span>
+                        <span class="pay-radio"></span>
+                    </button>
+                    <button type="button" class="pay-option" onclick="selectPayment('card', this)">
+                        <span>Kartu ATM / Debit</span>
+                        <span class="pay-radio"></span>
+                    </button>
+                    <button type="button" class="pay-option" onclick="selectPayment('va', this)">
+                        <span>Transfer Bank / Virtual Account</span>
+                        <span class="pay-radio"></span>
+                    </button>
+                    <button type="button" class="pay-option" onclick="selectPayment('cod', this)">
+                        <span>Bayar di Tempat (COD)</span>
+                        <span class="pay-radio"></span>
+                    </button>
                 </div>
             </div>
 
@@ -1170,6 +1185,29 @@
                         <label>CVV</label>
                         <input type="password" id="card-cvv" placeholder="123" maxlength="3">
                     </div>
+                </div>
+            </div>
+
+            <div class="pay-panel" id="panel-qris" style="display:none;">
+                <div class="qris-box">
+                    <p style="margin-bottom:0.5rem;font-weight:600;">Scan QRIS untuk membayar <span id="qris-amount"></span></p>
+                    <svg viewBox="0 0 100 100" width="140" height="140" style="background:#fff;padding:6px;border:1px solid #111;">
+                        <rect x="6" y="6" width="26" height="26" fill="none" stroke="#111" stroke-width="4"/>
+                        <rect x="13" y="13" width="12" height="12" fill="#111"/>
+                        <rect x="68" y="6" width="26" height="26" fill="none" stroke="#111" stroke-width="4"/>
+                        <rect x="75" y="13" width="12" height="12" fill="#111"/>
+                        <rect x="6" y="68" width="26" height="26" fill="none" stroke="#111" stroke-width="4"/>
+                        <rect x="13" y="75" width="12" height="12" fill="#111"/>
+                        <rect x="42" y="10" width="8" height="8" fill="#111"/>
+                        <rect x="42" y="26" width="14" height="8" fill="#111"/>
+                        <rect x="10" y="42" width="16" height="8" fill="#111"/>
+                        <rect x="38" y="42" width="24" height="24" fill="#111"/>
+                        <rect x="70" y="44" width="18" height="8" fill="#111"/>
+                        <rect x="44" y="74" width="12" height="16" fill="#111"/>
+                        <rect x="68" y="70" width="22" height="22" fill="#111"/>
+                    </svg>
+                    <p style="margin-top:0.4rem;color:#666;">Mendukung semua e-wallet &amp; m-banking</p>
+                    <button type="button" class="pay-submit" style="margin-top:0.75rem;" onclick="confirmQrisPaid()">Saya Sudah Bayar</button>
                 </div>
             </div>
 
@@ -1432,6 +1470,8 @@
 
         function openPayment() {
             updatePaymentSummary();
+            document.getElementById('panel-qris').style.display = 'none';
+            document.getElementById('pay-submit').style.display = 'block';
             paymentModal.classList.add('open');
         }
 
@@ -1443,8 +1483,30 @@
             selectedPayment = method;
             document.querySelectorAll('.pay-option').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            document.getElementById('panel-qris').style.display = method === 'qris' ? 'block' : 'none';
             document.getElementById('panel-card').style.display = method === 'card' ? 'block' : 'none';
+            document.getElementById('panel-qris').style.display = 'none';
+            document.getElementById('pay-submit').style.display = 'block';
+        }
+
+        function finishOrder(methodLabel) {
+            const custName = document.getElementById('cust-name').value.trim();
+            const custAddress = document.getElementById('cust-address').value.trim();
+            const subtotal = getSubtotal();
+            const total = Math.max(0, subtotal - Math.min(appliedDiscount, subtotal));
+            alert(`Pembayaran sebesar ${formatRupiah(total)} melalui ${methodLabel} berhasil!\nPesanan akan dikirim ke: ${custName} (${custAddress}).`);
+            if (directBuyItem) {
+                directBuyItem = null;
+            } else {
+                cart.length = 0;
+                updateHeaderPayBtn();
+                updateProductCardControls();
+            }
+            appliedDiscount = 0;
+            closePayment();
+        }
+
+        function confirmQrisPaid() {
+            finishOrder('QRIS');
         }
 
         function processPayment() {
@@ -1458,6 +1520,15 @@
                 return;
             }
 
+            if (selectedPayment === 'qris') {
+                const subtotal = getSubtotal();
+                const total = Math.max(0, subtotal - Math.min(appliedDiscount, subtotal));
+                document.getElementById('qris-amount').textContent = formatRupiah(total);
+                document.getElementById('panel-qris').style.display = 'block';
+                document.getElementById('pay-submit').style.display = 'none';
+                return;
+            }
+
             if (selectedPayment === 'card') {
                 const num = document.getElementById('card-number').value.trim();
                 const name = document.getElementById('card-name').value.trim();
@@ -1467,20 +1538,15 @@
                     alert('Mohon lengkapi data kartu ATM / Debit terlebih dahulu.');
                     return;
                 }
+                finishOrder('Kartu ATM / Debit');
+                return;
             }
-            const subtotal = getSubtotal();
-            const total = Math.max(0, subtotal - Math.min(appliedDiscount, subtotal));
-            const methodLabel = selectedPayment === 'qris' ? 'QRIS' : 'Kartu ATM / Debit';
-            alert(`Pembayaran sebesar ${formatRupiah(total)} melalui ${methodLabel} berhasil!\nPesanan akan dikirim ke: ${custName} (${custAddress}).`);
-            if (directBuyItem) {
-                directBuyItem = null;
-            } else {
-                cart.length = 0;
-                updateHeaderPayBtn();
-                updateProductCardControls();
-            }
-            appliedDiscount = 0;
-            closePayment();
+
+            const labels = {
+                va: 'Transfer Bank / Virtual Account',
+                cod: 'Bayar di Tempat (COD)'
+            };
+            finishOrder(labels[selectedPayment] || 'Pembayaran');
         }
 
         function pinLocation() {
