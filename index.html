@@ -116,6 +116,69 @@
             gap: 0.5rem;
         }
 
+        /* Mode Admin Langsung */
+        .admin-bar {
+            display: none;
+            background-color: #111111;
+            color: #ffffff;
+            padding: 0.6rem 1.5rem;
+            font-size: 0.85rem;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333333;
+        }
+
+        body.is-admin .admin-bar {
+            display: flex;
+        }
+
+        .admin-bar-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .admin-bar-btn {
+            background: #ffffff;
+            color: #111111;
+            border: none;
+            padding: 0.35rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .admin-bar-btn.outline {
+            background: transparent;
+            color: #ffffff;
+            border: 1px solid #ffffff;
+        }
+
+        .admin-card-actions {
+            display: none;
+            gap: 0.4rem;
+            margin-top: 0.5rem;
+        }
+
+        body.is-admin .admin-card-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .admin-mini-btn {
+            padding: 0.4rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid var(--accent);
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .admin-mini-btn.del {
+            background: #111111;
+            color: #ffffff;
+        }
+
         .gmaps-btn {
             display: inline-flex;
             align-items: center;
@@ -810,6 +873,14 @@
 </head>
 <body>
 
+    <div class="admin-bar" id="admin-bar">
+        <span><strong>Mode Admin Aktif</strong> — Edit langsung di website</span>
+        <div class="admin-bar-actions">
+            <button type="button" class="admin-bar-btn" onclick="openAdminAdd()">+ Tambah Produk</button>
+            <button type="button" class="admin-bar-btn outline" onclick="adminLogout()">Keluar</button>
+        </div>
+    </div>
+
     <header>
         <div class="nav-container">
             <a href="#" class="logo">kaosku</a>
@@ -1066,7 +1137,7 @@
             </div>
         </div>
         <div class="footer-bottom">
-            &copy; 2026 kaosku. Seluruh hak cipta dilindungi.
+            &copy; 2026 kaosku. Seluruh hak cipta dilindungi. &bull; <button type="button" onclick="openAdminLogin()" style="background:none;border:none;color:#aaaaaa;cursor:pointer;text-decoration:underline;font-size:0.85rem;">Login Admin</button>
         </div>
     </footer>
 
@@ -1241,6 +1312,51 @@
             </div>
 
             <button class="pay-submit" id="pay-submit" onclick="processPayment()">Bayar Sekarang</button>
+        </div>
+    </div>
+
+    <!-- Modal Login Admin -->
+    <div class="modal-overlay" id="admin-login-modal">
+        <div class="modal-box" style="max-width:380px;">
+            <div class="modal-header">
+                <h3>Login Admin</h3>
+                <button class="modal-close" onclick="closeAdminLogin()">&times;</button>
+            </div>
+            <label style="display:block;font-size:0.82rem;font-weight:600;margin-bottom:0.3rem;">Email</label>
+            <input type="email" id="adm-email" class="checkout-input" placeholder="admin@kaosku.id">
+            <label style="display:block;font-size:0.82rem;font-weight:600;margin-bottom:0.3rem;">Password</label>
+            <input type="password" id="adm-pass" class="checkout-input" placeholder="••••••••">
+            <button type="button" class="pay-submit" onclick="adminLogin()">Masuk Mode Admin</button>
+            <p id="adm-login-err" style="color:#c00;font-size:0.82rem;margin-top:0.5rem;"></p>
+        </div>
+    </div>
+
+    <!-- Modal Tambah/Edit Produk Admin -->
+    <div class="modal-overlay" id="admin-product-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="adm-prod-title">Tambah Produk</h3>
+                <button class="modal-close" onclick="closeAdminProduct()">&times;</button>
+            </div>
+            <input type="hidden" id="adm-edit-id">
+            <label style="display:block;font-size:0.82rem;font-weight:600;margin-bottom:0.3rem;">Nama Produk</label>
+            <input type="text" id="adm-name" class="checkout-input" placeholder="Contoh: Kaosku Basic Hitam">
+            <label style="display:block;font-size:0.82rem;font-weight:600;margin-bottom:0.3rem;">Harga (Rp)</label>
+            <input type="number" id="adm-price" class="checkout-input" placeholder="99000">
+            <label style="display:block;font-size:0.82rem;font-weight:600;margin-bottom:0.3rem;">Kategori</label>
+            <select id="adm-category" class="checkout-input">
+                <option value="kaos">Kaos</option>
+                <option value="celana">Celana</option>
+                <option value="hoodie">Hoodie</option>
+                <option value="topi">Topi</option>
+            </select>
+            <label style="display:block;font-size:0.82rem;font-weight:600;margin-bottom:0.3rem;">Tag (Opsional)</label>
+            <input type="text" id="adm-tag" class="checkout-input" placeholder="Terlaris / Baru / Terbatas">
+            <label style="display:block;font-size:0.82rem;font-weight:600;margin-bottom:0.3rem;">Upload Foto Produk</label>
+            <input type="file" id="adm-file" accept="image/*" class="checkout-input">
+            <label style="display:block;font-size:0.82rem;font-weight:600;margin-bottom:0.3rem;">Atau URL Foto</label>
+            <input type="url" id="adm-image" class="checkout-input" placeholder="https://...">
+            <button type="button" class="pay-submit" id="adm-save-btn" onclick="saveAdminProduct()">Simpan Produk</button>
         </div>
     </div>
 
@@ -1632,12 +1748,154 @@
             }
         }
 
+        let sbClient = null;
+        if (window.SUPABASE_URL && window.SUPABASE_ANON_KEY && window.supabase) {
+            sbClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+        }
+
+        async function checkAdminSession() {
+            if (!sbClient) return;
+            const { data: { session } } = await sbClient.auth.getSession();
+            document.body.classList.toggle('is-admin', !!session);
+        }
+
+        function openAdminLogin() {
+            document.getElementById('adm-login-err').textContent = '';
+            document.getElementById('admin-login-modal').classList.add('open');
+        }
+
+        function closeAdminLogin() {
+            document.getElementById('admin-login-modal').classList.remove('open');
+        }
+
+        async function adminLogin() {
+            if (!sbClient) {
+                alert('Konfigurasi Supabase belum diisi.');
+                return;
+            }
+            const email = document.getElementById('adm-email').value.trim();
+            const password = document.getElementById('adm-pass').value;
+            const errEl = document.getElementById('adm-login-err');
+            errEl.textContent = '';
+            const { error } = await sbClient.auth.signInWithPassword({ email, password });
+            if (error) {
+                errEl.textContent = 'Login gagal: ' + error.message;
+                return;
+            }
+            closeAdminLogin();
+            await checkAdminSession();
+            await loadProductsFromSupabase();
+        }
+
+        async function adminLogout() {
+            if (!sbClient) return;
+            await sbClient.auth.signOut();
+            document.body.classList.remove('is-admin');
+        }
+
+        function openAdminAdd() {
+            document.getElementById('adm-prod-title').textContent = 'Tambah Produk';
+            document.getElementById('adm-edit-id').value = '';
+            document.getElementById('adm-name').value = '';
+            document.getElementById('adm-price').value = '';
+            document.getElementById('adm-category').value = 'kaos';
+            document.getElementById('adm-tag').value = '';
+            document.getElementById('adm-image').value = '';
+            document.getElementById('adm-file').value = '';
+            document.getElementById('admin-product-modal').classList.add('open');
+        }
+
+        function openAdminEdit(id) {
+            const p = (window.supabaseProducts || []).find(item => item.id === id);
+            if (!p) return;
+            document.getElementById('adm-prod-title').textContent = 'Edit Produk';
+            document.getElementById('adm-edit-id').value = p.id;
+            document.getElementById('adm-name').value = p.name;
+            document.getElementById('adm-price').value = p.price;
+            document.getElementById('adm-category').value = p.category;
+            document.getElementById('adm-tag').value = p.tag || '';
+            document.getElementById('adm-image').value = p.image_url;
+            document.getElementById('adm-file').value = '';
+            document.getElementById('admin-product-modal').classList.add('open');
+        }
+
+        function closeAdminProduct() {
+            document.getElementById('admin-product-modal').classList.remove('open');
+        }
+
+        async function saveAdminProduct() {
+            if (!sbClient) return;
+            const id = document.getElementById('adm-edit-id').value;
+            const name = document.getElementById('adm-name').value.trim();
+            const price = parseInt(document.getElementById('adm-price').value, 10);
+            const category = document.getElementById('adm-category').value;
+            const tag = document.getElementById('adm-tag').value.trim();
+            const fileInput = document.getElementById('adm-file');
+            let image_url = document.getElementById('adm-image').value.trim();
+
+            if (!name || !price) {
+                alert('Nama produk dan harga wajib diisi.');
+                return;
+            }
+
+            const btn = document.getElementById('adm-save-btn');
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan...';
+
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                const fileName = `${Date.now()}-${file.name.replace(/\s+/g, '-')}`;
+                const { error: upErr } = await sbClient.storage.from('products').upload(fileName, file);
+                if (upErr) {
+                    alert('Gagal upload foto: ' + upErr.message);
+                    btn.disabled = false;
+                    btn.textContent = 'Simpan Produk';
+                    return;
+                }
+                const { data: pub } = sbClient.storage.from('products').getPublicUrl(fileName);
+                image_url = pub.publicUrl;
+            }
+
+            if (!image_url) {
+                alert('Silakan upload foto atau isi URL foto.');
+                btn.disabled = false;
+                btn.textContent = 'Simpan Produk';
+                return;
+            }
+
+            const payload = { name, price, category, tag, image_url };
+            const { error } = id
+                ? await sbClient.from('products').update(payload).eq('id', id)
+                : await sbClient.from('products').insert([payload]);
+
+            btn.disabled = false;
+            btn.textContent = 'Simpan Produk';
+
+            if (error) {
+                alert('Gagal menyimpan: ' + error.message);
+                return;
+            }
+            closeAdminProduct();
+            await loadProductsFromSupabase();
+        }
+
+        async function deleteAdminProduct(id) {
+            if (!sbClient) return;
+            if (!confirm('Hapus produk ini?')) return;
+            const { error } = await sbClient.from('products').delete().eq('id', id);
+            if (error) {
+                alert('Gagal menghapus: ' + error.message);
+                return;
+            }
+            await loadProductsFromSupabase();
+        }
+
         async function loadProductsFromSupabase() {
-            if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY || !window.supabase) return;
+            if (!sbClient) return;
             try {
-                const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
-                const { data, error } = await sb.from('products').select('*').order('created_at', { ascending: false });
+                const { data, error } = await sbClient.from('products').select('*').order('created_at', { ascending: false });
                 if (error || !data || data.length === 0) return;
+                window.supabaseProducts = data;
 
                 const grid = document.querySelector('.catalog-grid');
                 const cartIcon = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
@@ -1659,6 +1917,10 @@
                                 <button class="buy-btn" onclick="addToCart('${safeName}')">${cartIcon}<span>Keranjang</span></button>
                                 <button class="pay-now-btn" onclick="buyNow('${safeName}')">Bayar</button>
                             </div>
+                            <div class="admin-card-actions">
+                                <button type="button" class="admin-mini-btn" onclick="openAdminEdit('${p.id}')">Edit</button>
+                                <button type="button" class="admin-mini-btn del" onclick="deleteAdminProduct('${p.id}')">Hapus</button>
+                            </div>
                         </div>
                     </article>`;
                 }).join('');
@@ -1669,6 +1931,7 @@
             }
         }
 
+        checkAdminSession();
         loadProductsFromSupabase();
 
         function filterProducts(category, btn) {
