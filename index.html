@@ -1171,6 +1171,33 @@
                 </div>
             </div>
 
+            <div class="pay-panel" id="panel-va" style="display:none;">
+                <label for="va-bank">Pilih Bank Virtual Account</label>
+                <select id="va-bank" class="checkout-input" style="margin-bottom:0;">
+                    <option value="BCA">BCA Virtual Account</option>
+                    <option value="BRI">BRI Virtual Account (BRIVA)</option>
+                    <option value="BNI">BNI Virtual Account</option>
+                    <option value="Mandiri">Mandiri Virtual Account</option>
+                    <option value="BSI">BSI Virtual Account</option>
+                </select>
+            </div>
+
+            <div class="pay-panel" id="panel-va-pay" style="display:none;">
+                <p style="font-weight:700;margin-bottom:0.4rem;" id="va-bank-title">BCA Virtual Account</p>
+                <div style="background:#fff;border:1px solid #111;padding:0.65rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;">
+                    <strong id="va-code" style="font-size:1.05rem;letter-spacing:0.06em;">880108123456789</strong>
+                    <button type="button" class="cart-remove" onclick="copyVaCode()">Salin</button>
+                </div>
+                <p style="font-weight:600;margin-bottom:0.25rem;">Cara Bayar:</p>
+                <ol style="padding-left:1.1rem;color:#444;font-size:0.8rem;line-height:1.5;margin-bottom:0.75rem;">
+                    <li>Buka aplikasi Mobile Banking / ATM bank terkait.</li>
+                    <li>Pilih menu <strong>Transfer &gt; Virtual Account</strong>.</li>
+                    <li>Masukkan kode bayar di atas dan pastikan nominal sesuai (<strong id="va-amount"></strong>).</li>
+                    <li>Konfirmasi pembayaran dengan PIN Anda.</li>
+                </ol>
+                <button type="button" class="pay-submit" onclick="confirmVaPaid()">Saya Sudah Bayar</button>
+            </div>
+
             <div class="pay-panel" id="panel-card" style="display:none;">
                 <label>Nomor Kartu ATM / Debit</label>
                 <input type="text" id="card-number" placeholder="4532 •••• •••• 8812" maxlength="19">
@@ -1471,6 +1498,7 @@
         function openPayment() {
             updatePaymentSummary();
             document.getElementById('panel-qris').style.display = 'none';
+            document.getElementById('panel-va-pay').style.display = 'none';
             document.getElementById('pay-submit').style.display = 'block';
             paymentModal.classList.add('open');
         }
@@ -1484,7 +1512,9 @@
             document.querySelectorAll('.pay-option').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             document.getElementById('panel-card').style.display = method === 'card' ? 'block' : 'none';
+            document.getElementById('panel-va').style.display = method === 'va' ? 'block' : 'none';
             document.getElementById('panel-qris').style.display = 'none';
+            document.getElementById('panel-va-pay').style.display = 'none';
             document.getElementById('pay-submit').style.display = 'block';
         }
 
@@ -1507,6 +1537,19 @@
 
         function confirmQrisPaid() {
             finishOrder('QRIS');
+        }
+
+        function copyVaCode() {
+            const code = document.getElementById('va-code').textContent;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(code);
+            }
+            alert(`Kode Virtual Account ${code} disalin.`);
+        }
+
+        function confirmVaPaid() {
+            const bank = document.getElementById('va-bank').value;
+            finishOrder(`Virtual Account ${bank}`);
         }
 
         function processPayment() {
@@ -1542,11 +1585,24 @@
                 return;
             }
 
-            const labels = {
-                va: 'Transfer Bank / Virtual Account',
-                cod: 'Bayar di Tempat (COD)'
-            };
-            finishOrder(labels[selectedPayment] || 'Pembayaran');
+            if (selectedPayment === 'va') {
+                const bank = document.getElementById('va-bank').value;
+                const prefixes = { BCA: '8801', BRI: '8802', BNI: '8803', Mandiri: '8804', BSI: '8805' };
+                const cleanPhone = custPhone.replace(/\D/g, '') || '08123456789';
+                const vaCode = `${prefixes[bank] || '8801'}${cleanPhone}`;
+                const subtotal = getSubtotal();
+                const total = Math.max(0, subtotal - Math.min(appliedDiscount, subtotal));
+
+                document.getElementById('va-bank-title').textContent = `${bank} Virtual Account`;
+                document.getElementById('va-code').textContent = vaCode;
+                document.getElementById('va-amount').textContent = formatRupiah(total);
+                document.getElementById('panel-va').style.display = 'none';
+                document.getElementById('panel-va-pay').style.display = 'block';
+                document.getElementById('pay-submit').style.display = 'none';
+                return;
+            }
+
+            finishOrder('Bayar di Tempat (COD)');
         }
 
         function pinLocation() {
