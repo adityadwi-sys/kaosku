@@ -614,6 +614,81 @@
             opacity: 0.4;
             cursor: not-allowed;
         }
+
+        .checkout-section {
+            margin-bottom: 1rem;
+            padding-bottom: 0.85rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .checkout-section label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .checkout-input,
+        .checkout-textarea {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border);
+            font-size: 0.85rem;
+            font-family: inherit;
+            margin-bottom: 0.5rem;
+        }
+
+        .qty-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .qty-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .qty-btn {
+            width: 26px;
+            height: 26px;
+            border: 1px solid var(--accent);
+            background: var(--bg);
+            color: var(--accent);
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .voucher-row {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .voucher-btn {
+            background: var(--accent);
+            color: var(--accent-text);
+            border: none;
+            padding: 0 1rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            height: 34px;
+        }
+
+        .voucher-msg {
+            font-size: 0.78rem;
+            margin-top: 0.25rem;
+            color: var(--muted);
+        }
+
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.88rem;
+            margin-bottom: 0.3rem;
+        }
     </style>
 </head>
 <body>
@@ -900,13 +975,50 @@
     <div class="modal-overlay" id="payment-modal">
         <div class="modal-box">
             <div class="modal-header">
-                <h3>Pembayaran</h3>
+                <h3>Checkout &amp; Pembayaran</h3>
                 <button class="modal-close" onclick="closePayment()">&times;</button>
             </div>
 
-            <div class="cart-total" style="border-top:none;padding-top:0;">
-                <span id="payment-summary">0 Produk</span>
-                <span id="payment-total">Rp 0</span>
+            <div class="checkout-section">
+                <label for="cust-name">Alamat Pelanggan</label>
+                <input type="text" id="cust-name" class="checkout-input" placeholder="Nama Penerima">
+                <input type="tel" id="cust-phone" class="checkout-input" placeholder="Nomor HP (contoh: 08123456789)">
+                <textarea id="cust-address" class="checkout-textarea" rows="2" placeholder="Alamat lengkap (Jalan, RT/RW, Kecamatan, Kota, Kode Pos)"></textarea>
+            </div>
+
+            <div class="checkout-section">
+                <div class="qty-row">
+                    <span id="payment-summary" style="font-weight:600;">0 Produk</span>
+                    <div class="qty-controls" id="direct-qty-controls" style="display:none;">
+                        <button type="button" class="qty-btn" onclick="changeDirectQty(-1)">-</button>
+                        <span id="direct-qty-val">1</span>
+                        <button type="button" class="qty-btn" onclick="changeDirectQty(1)">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="checkout-section">
+                <label for="voucher-input">Voucher Diskon (coba: KAOSKU10 atau HEMAT20)</label>
+                <div class="voucher-row">
+                    <input type="text" id="voucher-input" class="checkout-input" style="margin-bottom:0;" placeholder="Masukkan kode voucher">
+                    <button type="button" class="voucher-btn" onclick="applyVoucher()">Terapkan</button>
+                </div>
+                <div class="voucher-msg" id="voucher-msg"></div>
+            </div>
+
+            <div class="checkout-section" style="border-bottom:none;padding-bottom:0;">
+                <div class="summary-line">
+                    <span>Subtotal</span>
+                    <span id="payment-subtotal">Rp 0</span>
+                </div>
+                <div class="summary-line">
+                    <span>Diskon Voucher</span>
+                    <span id="payment-discount">- Rp 0</span>
+                </div>
+                <div class="cart-total" style="margin-bottom:0.75rem;">
+                    <span>Total Bayar</span>
+                    <span id="payment-total">Rp 0</span>
+                </div>
             </div>
 
             <div class="payment-methods">
@@ -970,6 +1082,7 @@
 
         const cart = [];
         let directBuyItem = null;
+        let appliedDiscount = 0;
         let selectedPayment = 'qris';
         const cartBtn = document.getElementById('cart-btn');
         const cartModal = document.getElementById('cart-modal');
@@ -1041,7 +1154,10 @@
             const card = Array.from(document.querySelectorAll('.product-card'))
                 .find(el => el.querySelector('.product-name').textContent === productName);
             const price = card ? parsePrice(card.querySelector('.product-price').textContent) : 0;
-            directBuyItem = { name: productName, price };
+            directBuyItem = { name: productName, price, qty: 1 };
+            appliedDiscount = 0;
+            document.getElementById('voucher-input').value = '';
+            document.getElementById('voucher-msg').textContent = '';
             openPayment();
         }
 
@@ -1087,20 +1203,65 @@
 
         function goToPayment() {
             directBuyItem = null;
+            appliedDiscount = 0;
+            document.getElementById('voucher-input').value = '';
+            document.getElementById('voucher-msg').textContent = '';
             closeCart();
             openPayment();
         }
 
-        function openPayment() {
-            const total = directBuyItem
-                ? directBuyItem.price
+        function changeDirectQty(delta) {
+            if (!directBuyItem) return;
+            directBuyItem.qty = Math.max(1, directBuyItem.qty + delta);
+            updatePaymentSummary();
+        }
+
+        function getSubtotal() {
+            return directBuyItem
+                ? directBuyItem.price * directBuyItem.qty
                 : cart.reduce((sum, item) => sum + item.price, 0);
+        }
+
+        function applyVoucher() {
+            const code = document.getElementById('voucher-input').value.trim().toUpperCase();
+            const msgEl = document.getElementById('voucher-msg');
+            const subtotal = getSubtotal();
+
+            if (code === 'KAOSKU10') {
+                appliedDiscount = Math.round(subtotal * 0.1);
+                msgEl.textContent = 'Voucher KAOSKU10 diterapkan (Diskon 10%).';
+            } else if (code === 'HEMAT20') {
+                appliedDiscount = Math.min(20000, subtotal);
+                msgEl.textContent = 'Voucher HEMAT20 diterapkan (Potongan Rp 20.000).';
+            } else {
+                appliedDiscount = 0;
+                msgEl.textContent = code ? 'Kode voucher tidak valid.' : 'Masukkan kode voucher terlebih dahulu.';
+            }
+            updatePaymentSummary();
+        }
+
+        function updatePaymentSummary() {
+            const subtotal = getSubtotal();
+            const discount = Math.min(appliedDiscount, subtotal);
+            const total = Math.max(0, subtotal - discount);
+
             const summaryText = directBuyItem
-                ? `1 Produk (${directBuyItem.name})`
-                : `${cart.length} Produk`;
+                ? `${directBuyItem.qty}x ${directBuyItem.name}`
+                : `${cart.length} Produk di Keranjang`;
+
             document.getElementById('payment-summary').textContent = summaryText;
+            document.getElementById('direct-qty-controls').style.display = directBuyItem ? 'inline-flex' : 'none';
+            if (directBuyItem) {
+                document.getElementById('direct-qty-val').textContent = directBuyItem.qty;
+            }
+            document.getElementById('payment-subtotal').textContent = formatRupiah(subtotal);
+            document.getElementById('payment-discount').textContent = `- ${formatRupiah(discount)}`;
             document.getElementById('payment-total').textContent = formatRupiah(total);
             document.getElementById('pay-submit').disabled = !directBuyItem && cart.length === 0;
+        }
+
+        function openPayment() {
+            updatePaymentSummary();
             paymentModal.classList.add('open');
         }
 
@@ -1118,6 +1279,15 @@
 
         function processPayment() {
             if (!directBuyItem && cart.length === 0) return;
+
+            const custName = document.getElementById('cust-name').value.trim();
+            const custPhone = document.getElementById('cust-phone').value.trim();
+            const custAddress = document.getElementById('cust-address').value.trim();
+            if (!custName || !custPhone || !custAddress) {
+                alert('Mohon lengkapi alamat pelanggan terlebih dahulu.');
+                return;
+            }
+
             if (selectedPayment === 'card') {
                 const num = document.getElementById('card-number').value.trim();
                 const name = document.getElementById('card-name').value.trim();
@@ -1128,17 +1298,17 @@
                     return;
                 }
             }
-            const total = directBuyItem
-                ? directBuyItem.price
-                : cart.reduce((sum, item) => sum + item.price, 0);
+            const subtotal = getSubtotal();
+            const total = Math.max(0, subtotal - Math.min(appliedDiscount, subtotal));
             const methodLabel = selectedPayment === 'qris' ? 'QRIS' : 'Kartu ATM / Debit';
-            alert(`Pembayaran sebesar ${formatRupiah(total)} melalui ${methodLabel} berhasil! Terima kasih telah berbelanja di kaosku.`);
+            alert(`Pembayaran sebesar ${formatRupiah(total)} melalui ${methodLabel} berhasil!\nPesanan akan dikirim ke: ${custName} (${custAddress}).`);
             if (directBuyItem) {
                 directBuyItem = null;
             } else {
                 cart.length = 0;
                 document.getElementById('cart-count').textContent = '0';
             }
+            appliedDiscount = 0;
             closePayment();
         }
 
