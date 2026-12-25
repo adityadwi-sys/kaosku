@@ -1117,7 +1117,7 @@
     <footer id="kontak">
         <div class="footer-container">
             <div class="footer-brand" id="tentang">
-                <h3>kaosku</h3>
+                <h3 id="footer-admin-trigger" style="cursor:default;user-select:none;">kaosku</h3>
                 <p>Marketplace kaos lokal dengan fokus pada desain monokrom, kualitas bahan terbaik, dan kenyamanan maksimal.</p>
             </div>
             <div class="footer-links">
@@ -1138,7 +1138,7 @@
             </div>
         </div>
         <div class="footer-bottom">
-            &copy; 2026 kaosku. Seluruh hak cipta dilindungi. &bull; <button type="button" onclick="openAdminLogin()" style="background:none;border:none;color:#aaaaaa;cursor:pointer;text-decoration:underline;font-size:0.85rem;">Login Admin</button>
+            &copy; 2026 kaosku. Seluruh hak cipta dilindungi.
         </div>
     </footer>
 
@@ -1957,6 +1957,28 @@
             }
             await loadProductsFromSupabase();
         }
+
+        // Akses Login Admin tersembunyi: ?admin=1, Ctrl+Shift+A, atau klik 3x tulisan "kaosku" di footer
+        if (new URLSearchParams(window.location.search).get('admin') === '1') {
+            openAdminLogin();
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
+                e.preventDefault();
+                openAdminLogin();
+            }
+        });
+        let footerTapCount = 0;
+        let footerTapTimer = null;
+        document.getElementById('footer-admin-trigger').addEventListener('click', () => {
+            footerTapCount++;
+            clearTimeout(footerTapTimer);
+            footerTapTimer = setTimeout(() => { footerTapCount = 0; }, 600);
+            if (footerTapCount >= 3) {
+                footerTapCount = 0;
+                openAdminLogin();
+            }
+        });
 
         checkAdminSession();
         loadProductsFromSupabase();
