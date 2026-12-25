@@ -87,31 +87,31 @@
             border-color: var(--accent);
         }
 
-        .header-actions {
+        .footer-pay-btn {
+            display: none;
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 900;
+            background-color: var(--accent);
+            color: var(--accent-text);
+            border: 2px solid var(--bg);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+            padding: 0.75rem 1.35rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .footer-pay-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .footer-pay-btn.visible {
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-        }
-
-        .header-pay-btn {
-            display: none;
-            background-color: var(--bg);
-            color: var(--accent);
-            border: 1px solid var(--accent);
-            padding: 0.5rem 0.9rem;
-            font-size: 0.9rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background-color 0.2s, color 0.2s;
-        }
-
-        .header-pay-btn:hover {
-            background-color: var(--accent);
-            color: var(--accent-text);
-        }
-
-        .header-pay-btn.visible {
-            display: inline-block;
         }
 
         .gmaps-btn {
@@ -798,16 +798,13 @@
                     <li><a href="#kontak">Kontak</a></li>
                 </ul>
             </nav>
-            <div class="header-actions">
-                <button class="cart-btn" id="cart-btn">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
-                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
-                    </svg>
-                    <span>Keranjang (<span id="cart-count">0</span>)</span>
-                </button>
-                <button class="header-pay-btn" id="header-pay-btn" onclick="goToPayment()">Bayar</button>
-            </div>
+            <button class="cart-btn" id="cart-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                </svg>
+                <span>Keranjang (<span id="cart-count">0</span>)</span>
+            </button>
         </div>
     </header>
 
@@ -1180,6 +1177,8 @@
         </div>
     </div>
 
+    <button class="footer-pay-btn" id="footer-pay-btn" onclick="goToPayment()">Bayar Sekarang</button>
+
     <div class="cart-toast" id="cart-toast"></div>
 
     <script>
@@ -1249,7 +1248,12 @@
         function updateHeaderPayBtn() {
             const totalCount = getTotalCartCount();
             document.getElementById('cart-count').textContent = totalCount;
-            document.getElementById('header-pay-btn').classList.toggle('visible', totalCount > 0);
+            const footerPayBtn = document.getElementById('footer-pay-btn');
+            footerPayBtn.classList.toggle('visible', totalCount > 0);
+            if (totalCount > 0) {
+                const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+                footerPayBtn.textContent = `Bayar (${totalCount}) • ${formatRupiah(total)}`;
+            }
         }
 
         function updateProductCardControls() {
